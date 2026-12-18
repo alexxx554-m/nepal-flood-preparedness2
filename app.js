@@ -769,7 +769,7 @@
 
   function validBipadRiverResponse(data) {
     return data && typeof data.sourceUrl === 'string' &&
-      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/river/') &&
+      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/river-stations/') &&
       typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
       data.stations.every((station) => station && typeof station.name === 'string' &&
         typeof station.district === 'string' &&
@@ -781,7 +781,7 @@
 
   function validBipadRainfallResponse(data) {
     return data && typeof data.sourceUrl === 'string' &&
-      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/rain/') &&
+      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/rain-stations/') &&
       typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
       data.stations.every((station) => station && typeof station.name === 'string' &&
         typeof station.district === 'string' &&

@@ -10,6 +10,7 @@ const MAX_ALERT_AGE_MS = 24 * 60 * 60 * 1000;
 const RIVER_URL = 'https://www.dhm.gov.np/frontend_dhm/site/getRiverWatchFilter';
 const RAINFALL_URL = 'https://www.dhm.gov.np/frontend_dhm/hydrology/getRainfallFilter';
 const BIPAD_API = 'https://bipadportal.gov.np/api/v1';
+const PRIORITY_LOCATION_RADIUS_KM = 25;
 const PRIORITY_DISTRICTS = [
   { name: 'Rasuwa', aliases: ['rasuwa', 'rasuwagadhi', 'timure', 'syafrubesi'] },
   { name: 'Nuwakot', aliases: ['nuwakot', 'bidur', 'belkotgadhi'] },
@@ -18,6 +19,22 @@ const PRIORITY_DISTRICTS = [
   { name: 'Chitwan', aliases: ['chitwan', 'ichchhakamana', 'ichchhya kamana'] },
   { name: 'Tanahun', aliases: ['tanahun', 'devghat', 'aanbukhaireni', 'aanbu khaireni'] },
   { name: 'East Nawalparasi', aliases: ['east nawalparasi', 'nawalparasi east', 'nawalpur'] }
+];
+const PRIORITY_PLACES = [
+  { district: 'Rasuwa', name: 'Rasuwagadhi', lat: 28.285, lon: 85.369 },
+  { district: 'Rasuwa', name: 'Timure', lat: 28.254, lon: 85.375 },
+  { district: 'Rasuwa', name: 'Syafrubesi', lat: 28.166, lon: 85.364 },
+  { district: 'Nuwakot', name: 'Bidur', lat: 27.902, lon: 85.166 },
+  { district: 'Nuwakot', name: 'Belkotgadhi', lat: 27.862, lon: 85.075 },
+  { district: 'Dhading', name: 'Galchhi', lat: 27.819, lon: 84.934 },
+  { district: 'Dhading', name: 'Gajuri', lat: 27.770, lon: 84.879 },
+  { district: 'Dhading', name: 'Benighat-Rorang', lat: 27.783, lon: 84.806 },
+  { district: 'Gorkha', name: 'Gandaki', lat: 27.923, lon: 84.771 },
+  { district: 'Gorkha', name: 'Shahid Lakhan', lat: 27.880, lon: 84.730 },
+  { district: 'Chitwan', name: 'Ichchhakamana', lat: 27.740, lon: 84.570 },
+  { district: 'Tanahun', name: 'Devghat', lat: 27.720, lon: 84.420 },
+  { district: 'Tanahun', name: 'Aanbukhaireni', lat: 27.870, lon: 84.530 },
+  { district: 'East Nawalparasi', name: 'Narayani downstream', lat: 27.640, lon: 84.080 }
 ];
 
 function numberOrNull(value) {
@@ -68,7 +85,23 @@ function priorityDistrictFor(record) {
       district === alias || description.includes(alias)
     )) return entry.name;
   }
-  return '';
+  const { lat, lon } = coordinatesFrom(record);
+  if (lat === null || lon === null) return '';
+  const closest = PRIORITY_PLACES
+    .map((place) => ({ place, distance: distanceKm(lat, lon, place.lat, place.lon) }))
+    .sort((left, right) => left.distance - right.distance)[0];
+  return closest && closest.distance <= PRIORITY_LOCATION_RADIUS_KM
+    ? closest.place.district
+    : '';
+}
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const deltaLat = radians(lat2 - lat1);
+  const deltaLon = radians(lon2 - lon1);
+  const a = Math.sin(deltaLat / 2) ** 2 +
+    Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(deltaLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function coordinatesFrom(record) {
@@ -340,7 +373,7 @@ async function getRainfallStations() {
 }
 
 async function getBipadRiverStations() {
-  const url = `${BIPAD_API}/river/?limit=100&ordering=-water_level_on&format=json`;
+  const url = `${BIPAD_API}/river-stations/?latest=true&limit=500&format=json`;
   const payload = await fetchOfficialJson(url);
   return {
     source: 'BIPAD Portal river observations',
@@ -352,7 +385,7 @@ async function getBipadRiverStations() {
 }
 
 async function getBipadRainfallStations() {
-  const url = `${BIPAD_API}/rain/?limit=100&ordering=-measured_on&format=json`;
+  const url = `${BIPAD_API}/rain-stations/?latest=true&limit=500&format=json`;
   const payload = await fetchOfficialJson(url);
   return {
     source: 'BIPAD Portal rainfall observations',

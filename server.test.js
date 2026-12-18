@@ -115,6 +115,39 @@ test('BIPAD river readings use their own timestamped levels and only match prior
   assert.equal(rows[1].status, 'unknown');
 });
 
+test('BIPAD numeric district IDs are resolved from nearby priority-place coordinates', () => {
+  const rows = normalizeBipadRiverStations({
+    results: [
+      {
+        id: 520,
+        title: 'Trishuli gauge station',
+        district: 999,
+        point: { type: 'Point', coordinates: [85.16, 27.90] },
+        waterLevel: 4.2,
+        warningLevel: 3,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45',
+        status: 'DANGER LEVEL'
+      },
+      {
+        id: 521,
+        title: 'Babai gauge outside focus area',
+        district: 70,
+        point: { type: 'Point', coordinates: [81.7, 28.35] },
+        waterLevel: 4.2,
+        warningLevel: 3,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45',
+        status: 'DANGER LEVEL'
+      }
+    ]
+  }, now);
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].district, 'Nuwakot');
+  assert.equal(rows[0].status, 'danger');
+});
+
 test('BIPAD-reported status fills missing thresholds only for fresh readings with a numeric level', () => {
   const rows = normalizeBipadRiverStations({
     results: [
@@ -174,6 +207,25 @@ test('BIPAD rainfall uses the hourly interval and observed time', () => {
   assert.equal(rows[0].value, 8.5);
   assert.equal(rows[0].current, true);
   assert.equal(rows[0].unit, 'mm / 1h');
+});
+
+test('BIPAD latest rain-station readings map using GeoJSON location and interval averages', () => {
+  const rows = normalizeBipadRainfallStations({
+    results: [{
+      id: 88,
+      station: 88,
+      title: 'AWS station',
+      district: 999,
+      point: { type: 'Point', coordinates: [84.57, 27.74] },
+      measuredOn: '2026-12-18T08:55:00+05:45',
+      averages: [{ interval: 1, value: '6.25' }]
+    }]
+  }, now);
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].district, 'Chitwan');
+  assert.equal(rows[0].value, 6.25);
+  assert.equal(rows[0].current, true);
 });
 
 test('BIPAD alerts require verification, flood relevance, priority-area match, and freshness', () => {
