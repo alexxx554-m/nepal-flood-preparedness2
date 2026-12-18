@@ -11,10 +11,49 @@
       prototypeBanner: 'प्रोटोटाइप — आधिकारिक प्रत्यक्ष निगरानी अझै जोडिएको छैन।', brandTag: 'बाढीको तयारी, सजिलो जानकारी', prepareLink: 'तयारी', sourcesLink: 'सूचनाका स्रोत', eyebrow: 'तपाईंको समुदायका लागि बाढीसम्बन्धी जानकारी', headline: 'के गर्ने थाहा पाउनुहोस्।<br><span>समयमै तयारी गर्नुहोस्।</span>', introText: 'तपाईं र तपाईं वरपरका मानिसका लागि सरल जानकारी र उपयोगी सुझाव।', locationLabel: 'आफ्नो जिल्ला छान्नुहोस्', chooseDistrict: 'जिल्ला छान्नुहोस्', locationHelp: 'विश्वसनीय स्रोत जोडिएपछि आफ्नो जिल्लाका सूचना हेर्नुहोस्।', monitorEyebrow: 'स्थानीय निगरानी', monitorTitle: 'बाढी चेतावनी र नदीको अपडेट', notConnected: 'जडान भएको छैन', stale: 'पुरानो अपडेट', connected: 'स्रोत जोडिएको', feedUnavailableTitle: 'प्रत्यक्ष जानकारी उपलब्ध छैन', feedUnavailableText: 'यो साइट आधिकारिक निगरानी स्रोतसँग जोडिएको छैन। हालको जानकारीका लागि जल तथा मौसम विज्ञान विभाग हेर्नुहोस्।', refreshCopy: 'विश्वसनीय स्रोत जोडिएपछि स्वतः जाँच सुरु हुनेछ।', checkNow: 'अहिले जाँच्नुहोस्', checking: 'जाँच हुँदैछ…', trustOneTitle: 'विश्वसनीय स्रोत', trustOneText: 'चेतावनी आधिकारिक निकायबाट आउनुपर्छ।', trustTwoTitle: 'स्पष्ट समय', trustTwoText: 'हरेक अपडेटमा जारी समय र स्रोत हुनुपर्छ।', trustThreeTitle: 'उपयोगी कदम', trustThreeText: 'प्राविधिक भाषा होइन, सरल सुझाव।', prepareEyebrow: 'केही कदमले ठूलो फरक पार्न सक्छ', prepareTitle: 'पानी बढ्नुअघि तयार रहनुहोस्', prepareIntro: 'यी सामान्य सुझाव हुन्। आफ्नो क्षेत्रका लागि स्थानीय अधिकारीको निर्देशन पालना गर्नुहोस्।', stepOne: 'बाढी आउनुअघि', cardOneTitle: 'आवश्यक सामान तयार राख्नुहोस्', cardOneText: 'पिउने पानी, आवश्यक औषधि, टर्च, चार्ज भएको फोन र महत्त्वपूर्ण कागजात पानी नछिर्ने झोलामा राख्नुहोस्।', stepTwo: 'चेतावनी आएमा', cardTwoTitle: 'कहाँ जाने योजना बनाउनुहोस्', cardTwoText: 'परिवारसँग भेट्ने सुरक्षित ठाउँ र बाटो तय गर्नुहोस्। बालबालिका, वृद्धवृद्धा र सहयोग चाहिने व्यक्तिको ख्याल गर्नुहोस्।', stepThree: 'पानी बढ्न थालेमा', cardThreeTitle: 'सुरक्षित अग्लो ठाउँतर्फ जानुहोस्', cardThreeText: 'नदी र बढ्दो पानीबाट टाढा जानुहोस्। बाढीको पानीमा कहिल्यै नहिँड्नुहोस्, नपौडिनुहोस् वा गाडी नचलाउनुहोस्। आधिकारिक निर्देशन पालना गर्नुहोस्।', officialTitle: 'आधिकारिक मौसम तथा बाढीसम्बन्धी जानकारी', officialText: 'जल तथा मौसम विज्ञान विभाग (DHM) का अपडेट हेर्नुहोस्।', visitDhm: 'DHM वेबसाइट हेर्नुहोस्', footerDisclaimer: 'तयारीसम्बन्धी जानकारीको प्रोटोटाइप। यो आपत्कालीन सेवा होइन। तत्काल खतरा भए स्थानीय आपत्कालीन सेवामा सम्पर्क गर्नुहोस् र अधिकारीको निर्देशन पालना गर्नुहोस्।', footerNote: 'स्पष्ट जानकारीका लागि बनाइएको। समुदायको सुझावअनुसार सुधार हुँदैछ।', feedErrorTitle: 'निगरानी स्रोतमा जोडिन सकिएन', feedErrorText: 'हालको जानकारी देखाउन सकिएन। कृपया आधिकारिक स्रोतबाट जाँच गर्नुहोस्।', noAlertsTitle: 'यस स्रोतमा सक्रिय चेतावनी छैन', noAlertsText: 'यो जानकारी जोडिएको स्रोतमा मात्र आधारित छ। आफ्नो क्षेत्रको आधिकारिक स्रोत र यसको कभरेज जाँच गर्नुहोस्।', alertTitle: 'तपाईंको क्षेत्रका लागि आधिकारिक सूचना', area: 'क्षेत्र', issued: 'जारी समय', source: 'स्रोत', staleTitle: 'निगरानी जानकारी पुरानो हुन सक्छ', staleText: 'पछिल्लो अपडेट अपेक्षित समयभन्दा पुरानो छ। आधिकारिक स्रोतबाट हालको अवस्था पुष्टि गर्नुहोस्।', sourceLink: 'स्रोत हेर्नुहोस्', noDistrict: 'सबै क्षेत्र', liveRefresh: 'हरेक मिनेट स्वतः जाँच हुन्छ।', invalidDataTitle: 'निगरानी स्रोतको जानकारी जाँच गर्न सकिएन', invalidDataText: 'स्रोतबाट आएको जानकारी अपूरो वा अमान्य छ। कुनै चेतावनी प्रकाशित गरिएको छैन।', advisory: 'सल्लाह', warning: 'चेतावनी', emergency: 'आपत्कालीन'
     }
   };
+  Object.assign(strings.en, {
+    mapEyebrow: 'EXPLORE YOUR AREA',
+    mapTitle: 'Rivers & nearby districts',
+    mapRegion: 'Nepal · Terai focus',
+    mapError: 'The map could not load. Check your connection or open the map in OpenStreetMap.',
+    legendPin: 'Approximate district reference point',
+    legendRiver: 'Rivers shown on the map',
+    mapCaveat: 'Rivers are map features from OpenStreetMap, not live river readings. Pins are approximate district reference points—not flood boundaries, sensor locations or a statement of current risk.',
+    openMap: 'Open larger map',
+    weatherEyebrow: 'OFFICIAL WEATHER',
+    weatherTitle: 'Weather from DHM',
+    weatherUnavailable: 'Live district forecasts are not connected here yet.',
+    weatherCopy: 'For current official weather forecasts and warnings, check Nepal’s Department of Hydrology and Meteorology (DHM) directly.',
+    weatherNote: 'We’ll show updates here only after an official, reliable feed is verified.'
+  });
+  Object.assign(strings.ne, {
+    mapEyebrow: 'आफ्नो क्षेत्र हेर्नुहोस्',
+    mapTitle: 'नदी र आसपासका जिल्लाहरू',
+    mapRegion: 'नेपाल · तराई क्षेत्र',
+    mapError: 'नक्सा खुल्न सकेन। इन्टरनेट जाँच्नुहोस् वा OpenStreetMap मा खोल्नुहोस्।',
+    legendPin: 'जिल्लाको अनुमानित सन्दर्भ स्थान',
+    legendRiver: 'नक्सामा देखाइएका नदीहरू',
+    mapCaveat: 'नदीहरू OpenStreetMap का नक्सा विवरण हुन्, प्रत्यक्ष नदी मापन होइनन्। पिनहरू जिल्लाका अनुमानित सन्दर्भ स्थान हुन्—बाढीको सीमा, मापन केन्द्र वा हालको जोखिमको सङ्केत होइनन्।',
+    openMap: 'ठूलो नक्सा खोल्नुहोस्',
+    weatherEyebrow: 'आधिकारिक मौसम',
+    weatherTitle: 'जल तथा मौसम विज्ञान विभागबाट मौसम',
+    weatherUnavailable: 'जिल्लागत प्रत्यक्ष मौसम पूर्वानुमान यहाँ जोडिएको छैन।',
+    weatherCopy: 'हालको आधिकारिक मौसम पूर्वानुमान र चेतावनीका लागि जल तथा मौसम विज्ञान विभाग (DHM) मा हेर्नुहोस्।',
+    weatherNote: 'आधिकारिक र विश्वसनीय स्रोत पुष्टि भएपछि मात्र यहाँ अपडेट देखाइनेछ।'
+  });
   const districtsNe = { Bardiya: 'बर्दिया', Chitwan: 'चितवन', Rautahat: 'रौतहट', Saptari: 'सप्तरी', Sunsari: 'सुनसरी' };
+  const districtLocations = {
+    Bardiya: { coordinates: [28.205, 81.337], zoom: 10 },
+    Chitwan: { coordinates: [27.529, 84.354], zoom: 10 },
+    Rautahat: { coordinates: [26.765, 85.278], zoom: 10 },
+    Saptari: { coordinates: [26.539, 86.747], zoom: 10 },
+    Sunsari: { coordinates: [26.606, 87.148], zoom: 10 }
+  };
   let language = 'en';
   let latestData = null;
   let requestInFlight = false;
+  let districtMap = null;
+  const mapMarkers = new Map();
   const $ = (selector) => document.querySelector(selector);
 
   function applyLanguage(next) {
@@ -35,7 +74,67 @@
       if (option.value && districtsNe[option.value]) option.textContent = language === 'ne' ? districtsNe[option.value] : option.value;
       else option.textContent = strings[language].chooseDistrict;
     });
+    updateMapLabels();
     renderData(latestData);
+  }
+
+  function selectedMapView() {
+    const district = $('#district').value;
+    return districtLocations[district] || { coordinates: [28.15, 84.1], zoom: 6 };
+  }
+
+  function updateMapLabels() {
+    for (const [district, marker] of mapMarkers) {
+      const label = language === 'ne' ? districtsNe[district] : district;
+      marker.setTooltipContent(label);
+      marker.setPopupContent(`<strong>${label}</strong><br>${strings[language].legendPin}`);
+    }
+    const view = selectedMapView();
+    $('#open-map-link').href = `https://www.openstreetmap.org/#map=${view.zoom}/${view.coordinates[0]}/${view.coordinates[1]}`;
+    if (districtMap) {
+      districtMap.setView(view.coordinates, view.zoom, { animate: false });
+    }
+  }
+
+  function initializeMap() {
+    if (!window.L) {
+      $('#map-error').hidden = false;
+      $('#district-map').hidden = true;
+      return;
+    }
+    try {
+      districtMap = window.L.map('district-map', { scrollWheelZoom: false }).setView([28.15, 84.1], 6);
+      window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+      }).addTo(districtMap);
+      for (const [district, location] of Object.entries(districtLocations)) {
+        const label = language === 'ne' ? districtsNe[district] : district;
+        const marker = window.L.circleMarker(location.coordinates, {
+          radius: 7,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#16745f',
+          fillOpacity: 1
+        }).addTo(districtMap);
+        marker.bindTooltip(label, { direction: 'top', offset: [0, -7] });
+        marker.bindPopup(`<strong>${label}</strong><br>${strings[language].legendPin}`);
+        marker.on('click', () => {
+          $('#district').value = district;
+          updateMapLabels();
+          renderData(latestData);
+        });
+        mapMarkers.set(district, marker);
+      }
+      districtMap.on('tileerror', () => {
+        if (!districtMap._tilesLoaded) $('#map-error').hidden = false;
+      });
+      window.setTimeout(() => districtMap && districtMap.invalidateSize(), 0);
+      updateMapLabels();
+    } catch (error) {
+      $('#map-error').hidden = false;
+      console.error('Unable to initialize the district map:', error);
+    }
   }
 
   function validFeed(data) {
@@ -144,8 +243,12 @@
   try { language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en'; } catch (error) { console.warn('Saved language preference could not be read.', error); }
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
   $('#refresh-button').addEventListener('click', checkFeed);
-  $('#district').addEventListener('change', () => renderData(latestData));
+  $('#district').addEventListener('change', () => {
+    updateMapLabels();
+    renderData(latestData);
+  });
   applyLanguage(language);
+  initializeMap();
   if (feedUrl) {
     if (!/^https:\/\//i.test(feedUrl)) {
       setConnection('error', 'notConnected');
