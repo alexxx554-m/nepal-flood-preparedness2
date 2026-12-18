@@ -3,27 +3,27 @@
   const feedUrl = typeof config.feedUrl === 'string' ? config.feedUrl.trim() : '';
   const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 15000) : 60000;
   const staleAfterMs = Number.isFinite(config.staleAfterMs) ? Math.max(config.staleAfterMs, 60000) : 30 * 60 * 1000;
-  const translations = {
+  const strings = {
     en: {
-      prototypeBanner: 'Prototype — official live monitoring is not connected yet.', brandTag: 'Flood readiness, made clear', prepareLink: 'Prepare', sourcesLink: 'Information sources', eyebrow: 'FLOOD INFORMATION FOR YOUR COMMUNITY', headline: 'Know what to do.<br><span>Stay one step ahead.</span>', introText: 'Straightforward updates and practical guidance for you and the people around you.', locationLabel: 'Choose your district', chooseDistrict: 'Select a district', locationHelp: 'Choose a district to see relevant updates when a trusted feed is connected.', monitorEyebrow: 'LOCAL MONITORING', monitorTitle: 'Flood alerts & river updates', notConnected: 'Not connected', feedUnavailableTitle: 'Live information is not available yet', feedUnavailableText: 'This site is not connected to an official monitoring feed. Check the Department of Hydrology and Meteorology for current information.', refreshCopy: 'Automatic checks begin when a trusted feed is configured.', checkNow: 'Check now', checking: 'Checking…', trustOneTitle: 'Trusted sources', trustOneText: 'Warnings should come from verified authorities.', trustTwoTitle: 'Clear timing', trustTwoText: 'Every update needs an issue time and source.', trustThreeTitle: 'Useful actions', trustThreeText: 'Simple steps, not technical language.', prepareEyebrow: 'A FEW STEPS CAN MAKE A DIFFERENCE', prepareTitle: 'Be ready before water rises', prepareIntro: 'Use this as general guidance. Follow local authorities for instructions specific to your area.', stepOne: 'BEFORE FLOODING', cardOneTitle: 'Prepare essentials', cardOneText: 'Keep drinking water, essential medicines, a torch, charged phone and important documents together in a waterproof bag.', stepTwo: 'IF A WARNING IS ISSUED', cardTwoTitle: 'Plan where to go', cardTwoText: 'Agree on a safe meeting place and route with your household. Check on children, older people and anyone needing assistance.', stepThree: 'IF WATER IS RISING', cardThreeTitle: 'Move to safer ground', cardThreeText: 'Move away from rivers and rising water. Never walk, swim or drive through floodwater. Follow official evacuation instructions.', officialTitle: 'For official weather and flood information', officialText: "Check updates from Nepal's Department of Hydrology and Meteorology (DHM).", visitDhm: 'Visit DHM website', footerDisclaimer: 'Prototype for preparedness information. Not an emergency service. When in immediate danger, contact local emergency services and follow local authorities.', footerNote: 'Built for clarity. Improving with community feedback.', feedErrorTitle: 'Could not reach the monitoring feed', feedErrorText: 'No current information can be shown. Please check the official source directly.', noAlertsTitle: 'No active alerts in this feed', noAlertsText: 'This only reflects the connected feed. Check its coverage and the official source for your area.', area: 'Area', issued: 'Issued', source: 'Source', staleTitle: 'Monitoring data may be out of date', staleText: 'The latest feed update is older than expected. Confirm current conditions with the official source.', sourceLink: 'View source', noDistrict: 'All areas', connected: 'Feed connected', liveRefresh: 'Checking automatically every minute.', invalidDataTitle: 'Monitoring feed data could not be verified', invalidDataText: 'The feed response was incomplete or invalid. No alert has been published.'
+      prototypeBanner: 'Prototype — official live monitoring is not connected yet.', brandTag: 'Flood readiness, made clear', prepareLink: 'Prepare', sourcesLink: 'Information sources', eyebrow: 'FLOOD INFORMATION FOR YOUR COMMUNITY', headline: 'Know what to do.<br><span>Stay one step ahead.</span>', introText: 'Straightforward updates and practical guidance for you and the people around you.', locationLabel: 'Choose your district', chooseDistrict: 'Select a district', locationHelp: 'Choose a district to see relevant updates when a trusted feed is connected.', monitorEyebrow: 'LOCAL MONITORING', monitorTitle: 'Flood alerts & river updates', notConnected: 'Not connected', stale: 'Update is old', connected: 'Feed connected', feedUnavailableTitle: 'Live information is not available yet', feedUnavailableText: 'This site is not connected to an official monitoring feed. Check the Department of Hydrology and Meteorology for current information.', refreshCopy: 'Automatic checks begin when a trusted feed is configured.', checkNow: 'Check now', checking: 'Checking…', trustOneTitle: 'Trusted sources', trustOneText: 'Warnings should come from verified authorities.', trustTwoTitle: 'Clear timing', trustTwoText: 'Every update needs an issue time and source.', trustThreeTitle: 'Useful actions', trustThreeText: 'Simple steps, not technical language.', prepareEyebrow: 'A FEW STEPS CAN MAKE A DIFFERENCE', prepareTitle: 'Be ready before water rises', prepareIntro: 'Use this as general guidance. Follow local authorities for instructions specific to your area.', stepOne: 'BEFORE FLOODING', cardOneTitle: 'Prepare essentials', cardOneText: 'Keep drinking water, essential medicines, a torch, charged phone and important documents together in a waterproof bag.', stepTwo: 'IF A WARNING IS ISSUED', cardTwoTitle: 'Plan where to go', cardTwoText: 'Agree on a safe meeting place and route with your household. Check on children, older people and anyone needing assistance.', stepThree: 'IF WATER IS RISING', cardThreeTitle: 'Move to safer ground', cardThreeText: 'Move away from rivers and rising water. Never walk, swim or drive through floodwater. Follow official evacuation instructions.', officialTitle: 'For official weather and flood information', officialText: "Check updates from Nepal's Department of Hydrology and Meteorology (DHM).", visitDhm: 'Visit DHM website', footerDisclaimer: 'Prototype for preparedness information. Not an emergency service. When in immediate danger, contact local emergency services and follow local authorities.', footerNote: 'Built for clarity. Improving with community feedback.', feedErrorTitle: 'Could not reach the monitoring feed', feedErrorText: 'No current information can be shown. Please check the official source directly.', noAlertsTitle: 'No active alerts in this feed', noAlertsText: 'This only reflects the connected feed. Check its coverage and the official source for your area.', alertTitle: 'Official update for your area', area: 'Area', issued: 'Issued', source: 'Source', staleTitle: 'Monitoring data may be out of date', staleText: 'The latest feed update is older than expected. Confirm current conditions with the official source.', sourceLink: 'View source', noDistrict: 'All areas', liveRefresh: 'Checking automatically every minute.', invalidDataTitle: 'Monitoring feed data could not be verified', invalidDataText: 'The feed response was incomplete or invalid. No alert has been published.', advisory: 'Advisory', warning: 'Warning', emergency: 'Emergency'
     },
     ne: {
-      prototypeBanner: 'प्रोटोटाइप — आधिकारिक प्रत्यक्ष निगरानी अझै जोडिएको छैन।', brandTag: 'बाढीको तयारी, सजिलो जानकारी', prepareLink: 'तयारी', sourcesLink: 'सूचनाका स्रोत', eyebrow: 'तपाईंको समुदायका लागि बाढीसम्बन्धी जानकारी', headline: 'के गर्ने थाहा पाउनुहोस्।<br><span>समयमै तयारी गर्नुहोस्।</span>', introText: 'तपाईं र तपाईं वरपरका मानिसका लागि सरल जानकारी र उपयोगी सुझाव।', locationLabel: 'आफ्नो जिल्ला छान्नुहोस्', chooseDistrict: 'जिल्ला छान्नुहोस्', locationHelp: 'विश्वसनीय स्रोत जोडिएपछि आफ्नो जिल्लाका सूचना हेर्नुहोस्।', monitorEyebrow: 'स्थानीय निगरानी', monitorTitle: 'बाढी चेतावनी र नदीको अपडेट', notConnected: 'जडान भएको छैन', feedUnavailableTitle: 'प्रत्यक्ष जानकारी उपलब्ध छैन', feedUnavailableText: 'यो साइट आधिकारिक निगरानी स्रोतसँग जोडिएको छैन। हालको जानकारीका लागि जल तथा मौसम विज्ञान विभाग हेर्नुहोस्।', refreshCopy: 'विश्वसनीय स्रोत जोडिएपछि स्वतः जाँच सुरु हुनेछ।', checkNow: 'अहिले जाँच्नुहोस्', checking: 'जाँच हुँदैछ…', trustOneTitle: 'विश्वसनीय स्रोत', trustOneText: 'चेतावनी आधिकारिक निकायबाट आउनुपर्छ।', trustTwoTitle: 'स्पष्ट समय', trustTwoText: 'हरेक अपडेटमा जारी समय र स्रोत हुनुपर्छ।', trustThreeTitle: 'उपयोगी कदम', trustThreeText: 'प्राविधिक भाषा होइन, सरल सुझाव।', prepareEyebrow: 'केही कदमले ठूलो फरक पार्न सक्छ', prepareTitle: 'पानी बढ्नुअघि तयार रहनुहोस्', prepareIntro: 'यी सामान्य सुझाव हुन्। आफ्नो क्षेत्रका लागि स्थानीय अधिकारीको निर्देशन पालना गर्नुहोस्।', stepOne: 'बाढी आउनुअघि', cardOneTitle: 'आवश्यक सामान तयार राख्नुहोस्', cardOneText: 'पिउने पानी, आवश्यक औषधि, टर्च, चार्ज भएको फोन र महत्त्वपूर्ण कागजात पानी नछिर्ने झोलामा राख्नुहोस्।', stepTwo: 'चेतावनी आएमा', cardTwoTitle: 'कहाँ जाने योजना बनाउनुहोस्', cardTwoText: 'परिवारसँग भेट्ने सुरक्षित ठाउँ र बाटो तय गर्नुहोस्। बालबालिका, वृद्धवृद्धा र सहयोग चाहिने व्यक्तिको ख्याल गर्नुहोस्।', stepThree: 'पानी बढ्न थालेमा', cardThreeTitle: 'सुरक्षित अग्लो ठाउँतर्फ जानुहोस्', cardThreeText: 'नदी र बढ्दो पानीबाट टाढा जानुहोस्। बाढीको पानीमा कहिल्यै नहिँड्नुहोस्, नपौडिनुहोस् वा गाडी नचलाउनुहोस्। आधिकारिक निर्देशन पालना गर्नुहोस्।', officialTitle: 'आधिकारिक मौसम तथा बाढीसम्बन्धी जानकारी', officialText: 'जल तथा मौसम विज्ञान विभाग (DHM) का अपडेट हेर्नुहोस्।', visitDhm: 'DHM वेबसाइट हेर्नुहोस्', footerDisclaimer: 'तयारीसम्बन्धी जानकारीको प्रोटोटाइप। यो आपत्कालीन सेवा होइन। तत्काल खतरा भए स्थानीय आपत्कालीन सेवामा सम्पर्क गर्नुहोस् र अधिकारीको निर्देशन पालना गर्नुहोस्।', footerNote: 'स्पष्ट जानकारीका लागि बनाइएको। समुदायको सुझावअनुसार सुधार हुँदैछ।', feedErrorTitle: 'निगरानी स्रोतमा जोडिन सकिएन', feedErrorText: 'हालको जानकारी देखाउन सकिएन। कृपया आधिकारिक स्रोतबाट जाँच गर्नुहोस्।', noAlertsTitle: 'यस स्रोतमा सक्रिय चेतावनी छैन', noAlertsText: 'यो जानकारी जोडिएको स्रोतमा मात्र आधारित छ। आफ्नो क्षेत्रको आधिकारिक स्रोत र यसको कभरेज जाँच गर्नुहोस्।', area: 'क्षेत्र', issued: 'जारी समय', source: 'स्रोत', staleTitle: 'निगरानी जानकारी पुरानो हुन सक्छ', staleText: 'पछिल्लो अपडेट अपेक्षित समयभन्दा पुरानो छ। आधिकारिक स्रोतबाट हालको अवस्था पुष्टि गर्नुहोस्।', sourceLink: 'स्रोत हेर्नुहोस्', noDistrict: 'सबै क्षेत्र', connected: 'स्रोत जोडिएको', liveRefresh: 'हरेक मिनेट स्वतः जाँच हुन्छ।', invalidDataTitle: 'निगरानी स्रोतको जानकारी जाँच गर्न सकिएन', invalidDataText: 'स्रोतबाट आएको जानकारी अपूरो वा अमान्य छ। कुनै चेतावनी प्रकाशित गरिएको छैन।'
+      prototypeBanner: 'प्रोटोटाइप — आधिकारिक प्रत्यक्ष निगरानी अझै जोडिएको छैन।', brandTag: 'बाढीको तयारी, सजिलो जानकारी', prepareLink: 'तयारी', sourcesLink: 'सूचनाका स्रोत', eyebrow: 'तपाईंको समुदायका लागि बाढीसम्बन्धी जानकारी', headline: 'के गर्ने थाहा पाउनुहोस्।<br><span>समयमै तयारी गर्नुहोस्।</span>', introText: 'तपाईं र तपाईं वरपरका मानिसका लागि सरल जानकारी र उपयोगी सुझाव।', locationLabel: 'आफ्नो जिल्ला छान्नुहोस्', chooseDistrict: 'जिल्ला छान्नुहोस्', locationHelp: 'विश्वसनीय स्रोत जोडिएपछि आफ्नो जिल्लाका सूचना हेर्नुहोस्।', monitorEyebrow: 'स्थानीय निगरानी', monitorTitle: 'बाढी चेतावनी र नदीको अपडेट', notConnected: 'जडान भएको छैन', stale: 'पुरानो अपडेट', connected: 'स्रोत जोडिएको', feedUnavailableTitle: 'प्रत्यक्ष जानकारी उपलब्ध छैन', feedUnavailableText: 'यो साइट आधिकारिक निगरानी स्रोतसँग जोडिएको छैन। हालको जानकारीका लागि जल तथा मौसम विज्ञान विभाग हेर्नुहोस्।', refreshCopy: 'विश्वसनीय स्रोत जोडिएपछि स्वतः जाँच सुरु हुनेछ।', checkNow: 'अहिले जाँच्नुहोस्', checking: 'जाँच हुँदैछ…', trustOneTitle: 'विश्वसनीय स्रोत', trustOneText: 'चेतावनी आधिकारिक निकायबाट आउनुपर्छ।', trustTwoTitle: 'स्पष्ट समय', trustTwoText: 'हरेक अपडेटमा जारी समय र स्रोत हुनुपर्छ।', trustThreeTitle: 'उपयोगी कदम', trustThreeText: 'प्राविधिक भाषा होइन, सरल सुझाव।', prepareEyebrow: 'केही कदमले ठूलो फरक पार्न सक्छ', prepareTitle: 'पानी बढ्नुअघि तयार रहनुहोस्', prepareIntro: 'यी सामान्य सुझाव हुन्। आफ्नो क्षेत्रका लागि स्थानीय अधिकारीको निर्देशन पालना गर्नुहोस्।', stepOne: 'बाढी आउनुअघि', cardOneTitle: 'आवश्यक सामान तयार राख्नुहोस्', cardOneText: 'पिउने पानी, आवश्यक औषधि, टर्च, चार्ज भएको फोन र महत्त्वपूर्ण कागजात पानी नछिर्ने झोलामा राख्नुहोस्।', stepTwo: 'चेतावनी आएमा', cardTwoTitle: 'कहाँ जाने योजना बनाउनुहोस्', cardTwoText: 'परिवारसँग भेट्ने सुरक्षित ठाउँ र बाटो तय गर्नुहोस्। बालबालिका, वृद्धवृद्धा र सहयोग चाहिने व्यक्तिको ख्याल गर्नुहोस्।', stepThree: 'पानी बढ्न थालेमा', cardThreeTitle: 'सुरक्षित अग्लो ठाउँतर्फ जानुहोस्', cardThreeText: 'नदी र बढ्दो पानीबाट टाढा जानुहोस्। बाढीको पानीमा कहिल्यै नहिँड्नुहोस्, नपौडिनुहोस् वा गाडी नचलाउनुहोस्। आधिकारिक निर्देशन पालना गर्नुहोस्।', officialTitle: 'आधिकारिक मौसम तथा बाढीसम्बन्धी जानकारी', officialText: 'जल तथा मौसम विज्ञान विभाग (DHM) का अपडेट हेर्नुहोस्।', visitDhm: 'DHM वेबसाइट हेर्नुहोस्', footerDisclaimer: 'तयारीसम्बन्धी जानकारीको प्रोटोटाइप। यो आपत्कालीन सेवा होइन। तत्काल खतरा भए स्थानीय आपत्कालीन सेवामा सम्पर्क गर्नुहोस् र अधिकारीको निर्देशन पालना गर्नुहोस्।', footerNote: 'स्पष्ट जानकारीका लागि बनाइएको। समुदायको सुझावअनुसार सुधार हुँदैछ।', feedErrorTitle: 'निगरानी स्रोतमा जोडिन सकिएन', feedErrorText: 'हालको जानकारी देखाउन सकिएन। कृपया आधिकारिक स्रोतबाट जाँच गर्नुहोस्।', noAlertsTitle: 'यस स्रोतमा सक्रिय चेतावनी छैन', noAlertsText: 'यो जानकारी जोडिएको स्रोतमा मात्र आधारित छ। आफ्नो क्षेत्रको आधिकारिक स्रोत र यसको कभरेज जाँच गर्नुहोस्।', alertTitle: 'तपाईंको क्षेत्रका लागि आधिकारिक सूचना', area: 'क्षेत्र', issued: 'जारी समय', source: 'स्रोत', staleTitle: 'निगरानी जानकारी पुरानो हुन सक्छ', staleText: 'पछिल्लो अपडेट अपेक्षित समयभन्दा पुरानो छ। आधिकारिक स्रोतबाट हालको अवस्था पुष्टि गर्नुहोस्।', sourceLink: 'स्रोत हेर्नुहोस्', noDistrict: 'सबै क्षेत्र', liveRefresh: 'हरेक मिनेट स्वतः जाँच हुन्छ।', invalidDataTitle: 'निगरानी स्रोतको जानकारी जाँच गर्न सकिएन', invalidDataText: 'स्रोतबाट आएको जानकारी अपूरो वा अमान्य छ। कुनै चेतावनी प्रकाशित गरिएको छैन।', advisory: 'सल्लाह', warning: 'चेतावनी', emergency: 'आपत्कालीन'
     }
   };
-  let language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en';
+  const districtsNe = { Bardiya: 'बर्दिया', Chitwan: 'चितवन', Rautahat: 'रौतहट', Saptari: 'सप्तरी', Sunsari: 'सुनसरी' };
+  let language = 'en';
   let latestData = null;
-  let pollTimer = null;
+  let requestInFlight = false;
   const $ = (selector) => document.querySelector(selector);
-  const setText = (selector, text) => { const element = $(selector); if (element) element.textContent = text; };
 
-  function applyLanguage(nextLanguage) {
-    language = nextLanguage;
-    localStorage.setItem('sajag-language', language);
+  function applyLanguage(next) {
+    language = next;
+    try { localStorage.setItem('sajag-language', language); } catch (error) { console.warn('Language preference could not be saved.', error); }
     document.documentElement.lang = language === 'ne' ? 'ne' : 'en';
     document.body.classList.toggle('lang-ne', language === 'ne');
     document.querySelectorAll('[data-i18n]').forEach((element) => {
-      const value = translations[language][element.dataset.i18n];
+      const value = strings[language][element.dataset.i18n];
       if (value !== undefined) element.innerHTML = value;
     });
     document.querySelectorAll('[data-language]').forEach((button) => {
@@ -31,26 +31,30 @@
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
+    document.querySelectorAll('#district option').forEach((option) => {
+      if (option.value && districtsNe[option.value]) option.textContent = language === 'ne' ? districtsNe[option.value] : option.value;
+      else option.textContent = strings[language].chooseDistrict;
+    });
     renderData(latestData);
   }
 
   function validFeed(data) {
-    if (!data || typeof data.sourceName !== 'string' || !data.sourceName.trim() || !Number.isFinite(Date.parse(data.updatedAt)) || !Array.isArray(data.alerts)) return false;
-    return data.alerts.every((alert) => alert && typeof alert.id === 'string' && typeof alert.locationEn === 'string' && typeof alert.locationNe === 'string' && ['advisory', 'warning', 'emergency'].includes(alert.level) && Number.isFinite(Date.parse(alert.issuedAt)) && typeof alert.instructionEn === 'string' && typeof alert.instructionNe === 'string' && typeof alert.sourceUrl === 'string' && /^https:\/\//i.test(alert.sourceUrl));
+    if (!data || typeof data.sourceName !== 'string' || !data.sourceName.trim() || !Number.isFinite(Date.parse(data.updatedAt)) || Date.parse(data.updatedAt) > Date.now() + 5 * 60 * 1000 || !Array.isArray(data.alerts) || data.alerts.length > 200) return false;
+    return data.alerts.every((alert) => alert && typeof alert.id === 'string' && typeof alert.locationEn === 'string' && typeof alert.locationNe === 'string' && ['advisory', 'warning', 'emergency'].includes(alert.level) && Number.isFinite(Date.parse(alert.issuedAt)) && Date.parse(alert.issuedAt) <= Date.now() + 5 * 60 * 1000 && typeof alert.instructionEn === 'string' && typeof alert.instructionNe === 'string' && typeof alert.sourceUrl === 'string' && /^https:\/\//i.test(alert.sourceUrl));
   }
 
   function setConnection(state, labelKey) {
-    const element = $('#connection-state');
-    element.dataset.state = state;
-    setText('#connection-label', translations[language][labelKey]);
+    const badge = $('#connection-state');
+    badge.dataset.state = state;
+    $('#connection-label').textContent = strings[language][labelKey];
   }
 
-  function addAlert(alert) {
+  function createAlert(alert, sourceName) {
     const card = document.createElement('article');
     card.className = 'alert-card';
     const level = document.createElement('span');
     level.className = `alert-level ${alert.level}`;
-    level.textContent = translations[language][alert.level] || alert.level;
+    level.textContent = strings[language][alert.level];
     const copy = document.createElement('div');
     copy.className = 'alert-copy';
     const title = document.createElement('h3');
@@ -59,20 +63,20 @@
     instruction.textContent = language === 'ne' ? alert.instructionNe : alert.instructionEn;
     const source = document.createElement('span');
     source.className = 'alert-source';
-    source.textContent = `${translations[language].source}: ${latestData.sourceName}`;
-    const sourceLink = document.createElement('a');
-    sourceLink.href = alert.sourceUrl;
-    sourceLink.target = '_blank';
-    sourceLink.rel = 'noopener noreferrer';
-    sourceLink.textContent = translations[language].sourceLink;
-    source.append(' · ', sourceLink);
+    source.append(`${strings[language].source}: ${sourceName} · `);
+    const link = document.createElement('a');
+    link.href = alert.sourceUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = strings[language].sourceLink;
+    source.append(link);
     copy.append(title, instruction, source);
     const time = document.createElement('time');
     time.className = 'alert-time';
     time.dateTime = new Date(alert.issuedAt).toISOString();
-    time.textContent = `${translations[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(alert.issuedAt))}`;
+    time.textContent = `${strings[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(alert.issuedAt))}`;
     card.append(level, copy, time);
-    $('#alert-list').append(card);
+    return card;
   }
 
   function renderData(data) {
@@ -81,9 +85,9 @@
     const meta = $('#feed-meta');
     if (!feedUrl) {
       setConnection('disconnected', 'notConnected');
-      setText('#feed-message', translations[language].feedUnavailableTitle);
-      setText('#feed-description', translations[language].feedUnavailableText);
-      setText('#refresh-copy', translations[language].refreshCopy);
+      $('#feed-message').textContent = strings[language].feedUnavailableTitle;
+      $('#feed-description').textContent = strings[language].feedUnavailableText;
+      $('#refresh-copy').textContent = strings[language].refreshCopy;
       meta.hidden = true;
       return;
     }
@@ -92,20 +96,21 @@
     const stale = Date.now() - updatedAt.getTime() > staleAfterMs;
     const district = $('#district').value;
     const alerts = data.alerts.filter((alert) => !district || alert.locationEn.toLowerCase().includes(district.toLowerCase()));
-    setConnection(stale ? 'stale' : 'connected', stale ? 'notConnected' : 'connected');
-    setText('#feed-message', stale ? translations[language].staleTitle : alerts.length ? translations[language].connected : translations[language].noAlertsTitle);
-    setText('#feed-description', stale ? translations[language].staleText : alerts.length ? '' : translations[language].noAlertsText);
-    setText('#refresh-copy', translations[language].liveRefresh);
+    setConnection(stale ? 'stale' : 'connected', stale ? 'stale' : 'connected');
+    $('#feed-message').textContent = stale ? strings[language].staleTitle : alerts.length ? strings[language].alertTitle : strings[language].noAlertsTitle;
+    $('#feed-description').textContent = stale ? strings[language].staleText : alerts.length ? '' : strings[language].noAlertsText;
+    $('#refresh-copy').textContent = strings[language].liveRefresh;
     meta.hidden = false;
-    meta.textContent = `${translations[language].source}: ${data.sourceName} · ${translations[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(updatedAt)}`;
-    if (!stale) alerts.forEach(addAlert);
+    meta.textContent = `${strings[language].source}: ${data.sourceName} · ${strings[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(updatedAt)}`;
+    if (!stale) alerts.forEach((alert) => list.append(createAlert(alert, data.sourceName)));
   }
 
   async function checkFeed() {
-    if (!feedUrl) { renderData(null); return; }
+    if (!feedUrl || requestInFlight) { renderData(latestData); return; }
+    requestInFlight = true;
     const button = $('#refresh-button');
     button.disabled = true;
-    setText('#refresh-copy', translations[language].checking);
+    $('#refresh-copy').textContent = strings[language].checking;
     try {
       const response = await fetch(feedUrl, { cache: 'no-store', headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error(`Feed request failed: ${response.status}`);
@@ -113,8 +118,8 @@
       if (!validFeed(data)) {
         latestData = null;
         setConnection('error', 'notConnected');
-        setText('#feed-message', translations[language].invalidDataTitle);
-        setText('#feed-description', translations[language].invalidDataText);
+        $('#feed-message').textContent = strings[language].invalidDataTitle;
+        $('#feed-description').textContent = strings[language].invalidDataText;
         $('#alert-list').replaceChildren();
         $('#feed-meta').hidden = true;
         return;
@@ -124,16 +129,19 @@
     } catch (error) {
       latestData = null;
       setConnection('error', 'notConnected');
-      setText('#feed-message', translations[language].feedErrorTitle);
-      setText('#feed-description', translations[language].feedErrorText);
+      $('#feed-message').textContent = strings[language].feedErrorTitle;
+      $('#feed-description').textContent = strings[language].feedErrorText;
       $('#alert-list').replaceChildren();
       $('#feed-meta').hidden = true;
+      $('#refresh-copy').textContent = strings[language].refreshCopy;
       console.error('Unable to load flood monitoring feed:', error);
     } finally {
+      requestInFlight = false;
       button.disabled = false;
     }
   }
 
+  try { language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en'; } catch (error) { console.warn('Saved language preference could not be read.', error); }
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
   $('#refresh-button').addEventListener('click', checkFeed);
   $('#district').addEventListener('change', () => renderData(latestData));
@@ -141,13 +149,13 @@
   if (feedUrl) {
     if (!/^https:\/\//i.test(feedUrl)) {
       setConnection('error', 'notConnected');
-      setText('#feed-message', translations[language].invalidDataTitle);
-      setText('#feed-description', translations[language].invalidDataText);
+      $('#feed-message').textContent = strings[language].invalidDataTitle;
+      $('#feed-description').textContent = strings[language].invalidDataText;
       console.error('Flood monitoring feed URL must use HTTPS.');
     } else {
       checkFeed();
-      pollTimer = window.setInterval(checkFeed, pollIntervalMs);
-      window.addEventListener('beforeunload', () => window.clearInterval(pollTimer), { once: true });
+      const timer = window.setInterval(checkFeed, pollIntervalMs);
+      window.addEventListener('beforeunload', () => window.clearInterval(timer), { once: true });
     }
   }
 })();
