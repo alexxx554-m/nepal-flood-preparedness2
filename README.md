@@ -38,6 +38,10 @@ The page checks the feeds every two minutes while visible; **this is polling, no
 
 The hydrology observation API may require credentials; this project does not call it or include credentials. Never place API keys or secrets in `config.js` or other browser-served files.
 
+## Deploy to Render
+
+The `render.yaml` Blueprint config creates a free Node web service that runs `node server.js`. To deploy, sign in to Render, create a new Blueprint from this GitHub repository, review the service, and approve creation. Render will provide the public URL; later pushes to `main` can redeploy the service. Free services may spin down while idle, so this setup is for a prototype and must not be relied on for emergency alerts. DHM live feed responses also still need verification.
+
 ## Files
 
 - `index.html` — accessible site structure and English/Nepali content hooks
@@ -46,3 +50,4 @@ The hydrology observation API may require credentials; this project does not cal
 - `config.js` — same-origin monitoring API paths and polling interval
 - `server.js` — static server and fixed-host DHM proxy with strict parsing
 - `server.test.js` — offline tests for threshold, stale and incomplete station data
+- `render.yaml` — Render Blueprint for the free prototype web service
