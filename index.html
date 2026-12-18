@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <meta name="description" content="Clear, bilingual flood preparedness information for communities in Nepal.">
+    <title>Sajag Nepal | Flood readiness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="prototype-banner" role="status">
+      <span class="banner-dot" aria-hidden="true"></span>
+      <span data-i18n="prototypeBanner">Prototype — official live monitoring is not connected yet.</span>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Sajag Nepal home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42"><path d="M4 28c6-7 11 7 17 0s11 7 17 0M4 35c6-7 11 7 17 0s11 7 17 0"/><path d="m10 18 11-11 11 11M15 18v-5h12v5"/></svg></span>
+        <span class="brand-copy"><strong>Sajag Nepal</strong><small data-i18n="brandTag">Flood readiness, made clear</small></span>
+      </a>
+      <nav class="header-actions" aria-label="Page controls">
+        <a class="nav-link" href="#prepare" data-i18n="prepareLink">Prepare</a>
+        <a class="nav-link" href="#sources" data-i18n="sourcesLink">Information sources</a>
+        <div class="language-switch" role="group" aria-label="Language">
+          <button type="button" class="language-button is-active" data-language="en" aria-pressed="true">EN</button>
+          <button type="button" class="language-button" data-language="ne" aria-pressed="false">नेपाली</button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="intro-section">
+        <div class="intro-copy">
+          <p class="eyebrow" data-i18n="eyebrow">FLOOD INFORMATION FOR YOUR COMMUNITY</p>
+          <h1 data-i18n="headline">Know what to do.<br><span>Stay one step ahead.</span></h1>
+          <p class="intro-text" data-i18n="introText">Straightforward updates and practical guidance for you and the people around you.</p>
+        </div>
+        <div class="location-picker">
+          <label for="district" data-i18n="locationLabel">Choose your district</label>
+          <div class="select-wrap">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <select id="district" name="district">
+              <option value="" data-i18n="chooseDistrict">Select a district</option>
+              <option value="Bardiya">Bardiya</option>
+              <option value="Chitwan">Chitwan</option>
+              <option value="Rautahat">Rautahat</option>
+              <option value="Saptari">Saptari</option>
+              <option value="Sunsari">Sunsari</option>
+            </select>
+            <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+          </div>
+          <p data-i18n="locationHelp">Choose a district to see relevant updates when a trusted feed is connected.</p>
+        </div>
+      </section>
+
+      <section class="monitor-card" aria-labelledby="monitor-title">
+        <div class="monitor-topline">
+          <div class="monitor-heading">
+            <span class="monitor-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 13l4-4 3 3 6-7"/><path d="M16 5h2v2"/></svg></span>
+            <div>
+              <p class="eyebrow" data-i18n="monitorEyebrow">LOCAL MONITORING</p>
+              <h2 id="monitor-title" data-i18n="monitorTitle">Flood alerts & river updates</h2>
+            </div>
+          </div>
+          <div class="connection-state" id="connection-state" data-state="disconnected">
+            <span class="state-dot" aria-hidden="true"></span><span id="connection-label" data-i18n="notConnected">Not connected</span>
+          </div>
+        </div>
+        <div class="monitor-body">
+          <div class="monitor-message" aria-live="polite" aria-atomic="true">
+            <div class="message-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></div>
+            <div>
+              <h3 id="feed-message" data-i18n="feedUnavailableTitle">Live information is not available yet</h3>
+              <p id="feed-description" data-i18n="feedUnavailableText">This site is not connected to an official monitoring feed. Check the Department of Hydrology and Meteorology for current information.</p>
+              <p class="feed-meta" id="feed-meta" hidden></p>
+            </div>
+          </div>
+          <div class="monitor-controls">
+            <p class="refresh-note"><span class="refresh-icon" aria-hidden="true">↻</span><span id="refresh-copy" data-i18n="refreshCopy">Automatic checks begin when a trusted feed is configured.</span></p>
+            <button type="button" class="refresh-button" id="refresh-button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg><span data-i18n="checkNow">Check now</span></button>
+          </div>
+        </div>
+        <div class="alert-list" id="alert-list" aria-live="polite"></div>
+      </section>
+
+      <section class="trust-strip" id="sources" aria-label="Information standards">
+        <div class="trust-item"><span class="trust-number">01</span><div><strong data-i18n="trustOneTitle">Trusted sources</strong><p data-i18n="trustOneText">Warnings should come from verified authorities.</p></div></div>
+        <div class="trust-item"><span class="trust-number">02</span><div><strong data-i18n="trustTwoTitle">Clear timing</strong><p data-i18n="trustTwoText">Every update needs an issue time and source.</p></div></div>
+        <div class="trust-item"><span class="trust-number">03</span><div><strong data-i18n="trustThreeTitle">Useful actions</strong><p data-i18n="trustThreeText">Simple steps, not technical language.</p></div></div>
+      </section>
+
+      <section class="prepare-section" id="prepare">
+        <div class="section-heading">
+          <div><p class="eyebrow" data-i18n="prepareEyebrow">A FEW STEPS CAN MAKE A DIFFERENCE</p><h2 data-i18n="prepareTitle">Be ready before water rises</h2></div>
+          <p data-i18n="prepareIntro">Use this as general guidance. Follow local authorities for instructions specific to your area.</p>
+        </div>
+        <div class="guidance-grid">
+          <article class="guidance-card">
+            <div class="card-icon icon-sand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3m-7 5h8"/></svg></div>
+            <p class="card-step" data-i18n="stepOne">BEFORE FLOODING</p><h3 data-i18n="cardOneTitle">Prepare essentials</h3>
+            <p data-i18n="cardOneText">Keep drinking water, essential medicines, a torch, charged phone and important documents together in a waterproof bag.</p>
+          </article>
+          <article class="guidance-card">
+            <div class="card-icon icon-blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <p class="card-step" data-i18n="stepTwo">IF A WARNING IS ISSUED</p><h3 data-i18n="cardTwoTitle">Plan where to go</h3>
+            <p data-i18n="cardTwoText">Agree on a safe meeting place and route with your household. Check on children, older people and anyone needing assistance.</p>
+          </article>
+          <article class="guidance-card">
+            <div class="card-icon icon-coral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17c3-3 5 3 8 0s5 3 8 0 3 0 3 0M3 12c3-3 5 3 8 0s5 3 8 0 3 0 3 0M12 2v7m-3-3 3 3 3-3"/></svg></div>
+            <p class="card-step" data-i18n="stepThree">IF WATER IS RISING</p><h3 data-i18n="cardThreeTitle">Move to safer ground</h3>
+            <p data-i18n="cardThreeText">Move away from rivers and rising water. Never walk, swim or drive through floodwater. Follow official evacuation instructions.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="official-source">
+        <div class="source-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-7h6v7M8 10h.01M12 10h.01M16 10h.01"/></svg></div>
+        <div><strong data-i18n="officialTitle">For official weather and flood information</strong><p data-i18n="officialText">Check updates from Nepal's Department of Hydrology and Meteorology (DHM).</p></div>
+        <a href="https://dhm.gov.np/" target="_blank" rel="noopener noreferrer"><span data-i18n="visitDhm">Visit DHM website</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#home">Sajag Nepal <span>सजग नेपाल</span></a>
+      <p data-i18n="footerDisclaimer">Prototype for preparedness information. Not an emergency service. When in immediate danger, contact local emergency services and follow local authorities.</p>
+      <span class="footer-note" data-i18n="footerNote">Built for clarity. Improving with community feedback.</span>
+    </footer>
+  </body>
+</html>
