@@ -4,7 +4,9 @@ A bilingual (English and Nepali) flood-preparedness website prototype for Nepal.
 
 ## Map and monitoring
 
-The map uses Leaflet and OpenStreetMap tiles. River lines are map features, not live readings. Once the backend returns DHM river stations, the approximate district reference pins are replaced by station locations. The map can show all returned gauge locations and can filter by station district or river.
+The map uses Leaflet and OpenStreetMap tiles and now focuses on the seven community-priority districts and locations supplied for this prototype: Rasuwa (Rasuwagadhi, Timure and Syafrubesi), Nuwakot (Bidur, Belkotgadhi and Trishuli settlements), Dhading (Galchhi, Gajuri and Benighat-Rorang), Gorkha (Gandaki and Shahid Lakhan), Chitwan (Ichchhakamana and downstream settlements), Tanahun (Devghat and Aanbukhaireni), and East Nawalparasi (downstream Narayani settlements).
+
+The map pins for these places are approximate visual references, not official flood boundaries, verified hazard classifications, or DHM gauge readings. Broad river corridors and administrative areas use reference points only. The site does not label these places as currently flooded. River lines are map features, not live readings. River and rainfall station data outside these seven priority districts is filtered out; inside them, DHM stations are shown separately using the station's reported status and can be filtered by district or river.
 
 The backend adapter targets DHM's River Watch filter endpoint (`www.dhm.gov.np/frontend_dhm/site/getRiverWatchFilter`) and rainfall filter endpoint (`www.dhm.gov.np/frontend_dhm/hydrology/getRainfallFilter`). These URLs and the river request parameters are based on the published DHM site integration pattern, but **the official hosts could not be reached from this development environment to verify the current responses**. Treat the connector as unverified until it has been run and checked in Codespaces against the live DHM sources.
 

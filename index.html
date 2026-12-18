@@ -48,11 +48,13 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
             <select id="district" name="district">
               <option value="" data-i18n="chooseDistrict">Select a district</option>
-              <option value="Bardiya">Bardiya</option>
+              <option value="Rasuwa">Rasuwa</option>
+              <option value="Nuwakot">Nuwakot</option>
+              <option value="Dhading">Dhading</option>
+              <option value="Gorkha">Gorkha</option>
               <option value="Chitwan">Chitwan</option>
-              <option value="Rautahat">Rautahat</option>
-              <option value="Saptari">Saptari</option>
-              <option value="Sunsari">Sunsari</option>
+              <option value="Tanahun">Tanahun</option>
+              <option value="East Nawalparasi">East Nawalparasi</option>
             </select>
             <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
           </div>
@@ -65,18 +67,22 @@
           <div class="map-card-header">
             <div>
               <p class="eyebrow" data-i18n="mapEyebrow">EXPLORE YOUR AREA</p>
-              <h2 id="map-title" data-i18n="mapTitle">Rivers & nearby districts</h2>
+              <h2 id="map-title" data-i18n="mapTitle">Flood-affected locations & DHM gauges</h2>
             </div>
-            <span class="map-region" data-i18n="mapRegion">Nepal · Terai focus</span>
+            <span class="map-region" data-i18n="mapRegion">Central Nepal · 7 priority districts</span>
           </div>
           <div id="district-map" role="application" aria-label="Map of Nepal with district reference points and rivers"></div>
           <div id="map-error" class="map-error" hidden data-i18n="mapError">The map could not load. Check your connection or open the map in OpenStreetMap.</div>
           <div class="map-legend">
+            <span class="legend-item"><span class="legend-pin legend-priority" aria-hidden="true"></span><span data-i18n="priorityLegend">Flood-affected locations (approximate area references)</span></span>
             <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">At or above DHM danger level</span></span>
             <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">At or above DHM warning level</span></span>
             <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below warning level</span></span>
             <span class="legend-item"><span class="legend-pin" aria-hidden="true"></span><span data-i18n="legendUnknown">No current verified reading</span></span>
           </div>
+          <p class="map-caveat" data-i18n="priorityDisclaimer">Highlighted places are the community-priority locations you provided. Pins are approximate references, not official flood boundaries or live risk classifications.</p>
+          <h3 class="priority-list-title" data-i18n="priorityLocations">Priority locations</h3>
+          <ul class="priority-locations-list" id="priority-locations-list"></ul>
           <p class="map-caveat" data-i18n="mapCaveat">River lines are map features, not live readings. Status applies only to DHM monitoring stations with fresh data and published thresholds. “Below warning level” is not a guarantee of safety in the surrounding area.</p>
           <p class="map-data-state" id="map-data-status" role="status" aria-live="polite" data-i18n="mapWaiting">Waiting for official DHM river data…</p>
           <a class="map-link" id="open-map-link" href="https://www.openstreetmap.org/#map=7/28.1/84.0" target="_blank" rel="noopener noreferrer"><span data-i18n="openMap">Open larger map</span><span aria-hidden="true">↗</span></a>
