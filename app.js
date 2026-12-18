@@ -114,7 +114,7 @@
           radius: 7,
           color: '#ffffff',
           weight: 2,
-          fillColor: '#16745f',
+          fillColor: '#74858a',
           fillOpacity: 1
         }).addTo(districtMap);
         marker.bindTooltip(label, { direction: 'top', offset: [0, -7] });
