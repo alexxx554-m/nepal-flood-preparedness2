@@ -1,7 +1,7 @@
-// Leave feedUrl empty until an official, maintained feed is available and reviewed.
-// A configured feed must use HTTPS and return the documented JSON shape in README.md.
+// The local Node server fetches and validates the official DHM station feeds.
 window.SAJAG_CONFIG = {
-  feedUrl: "",
-  pollIntervalMs: 60000,
+  riverApiUrl: "/api/river-stations",
+  rainfallApiUrl: "/api/rainfall-stations",
+  pollIntervalMs: 120000,
   staleAfterMs: 30 * 60 * 1000
 };

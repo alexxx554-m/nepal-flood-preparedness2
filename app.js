@@ -1,7 +1,8 @@
 (() => {
   const config = window.SAJAG_CONFIG || {};
-  const feedUrl = typeof config.feedUrl === 'string' ? config.feedUrl.trim() : '';
-  const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 15000) : 60000;
+  const riverApiUrl = typeof config.riverApiUrl === 'string' ? config.riverApiUrl : '/api/river-stations';
+  const rainfallApiUrl = typeof config.rainfallApiUrl === 'string' ? config.rainfallApiUrl : '/api/rainfall-stations';
+  const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 30000) : 120000;
   const staleAfterMs = Number.isFinite(config.staleAfterMs) ? Math.max(config.staleAfterMs, 60000) : 30 * 60 * 1000;
   const strings = {
     en: {
@@ -12,36 +13,127 @@
     }
   };
   Object.assign(strings.en, {
+    locationLabel: 'Choose a district or river',
+    locationHelp: 'Filter DHM gauge stations by the district or river reported by DHM.',
+    prototypeBanner: 'Prototype — waiting for official DHM monitoring data.',
     mapEyebrow: 'EXPLORE YOUR AREA',
-    mapTitle: 'Rivers & nearby districts',
-    mapRegion: 'Nepal · Terai focus',
+    mapTitle: 'DHM river stations & nearby areas',
+    mapRegion: 'Nationwide gauge data',
     mapError: 'The map could not load. Check your connection or open the map in OpenStreetMap.',
     legendPin: 'Approximate district reference point',
     legendRiver: 'Rivers shown on the map',
-    mapCaveat: 'Rivers are map features from OpenStreetMap, not live river readings. Pins are approximate district reference points—not flood boundaries, sensor locations or a statement of current risk.',
+    legendDanger: 'At or above DHM danger level',
+    legendWarning: 'At or above DHM warning level',
+    legendBelow: 'Below warning level',
+    legendUnknown: 'No current verified reading',
+    mapCaveat: 'River lines are map features, not live readings. Status applies only to DHM monitoring stations with fresh data and published thresholds. “Below warning level” is not a guarantee of safety in the surrounding area.',
+    mapWaiting: 'Waiting for official DHM river data…',
+    prototypeConnected: 'Prototype — DHM station data connected. Not an emergency service.',
+    mapUpdated: 'DHM station data received at {time}. Status is for monitored stations only.',
+    mapNoWarnings: 'No current station readings cross a DHM warning threshold. Unmonitored areas are not confirmed safe.',
+    mapNoStations: 'No DHM monitoring stations are listed for this selection. This is not a safe-status report.',
+    mapUnavailable: 'Live DHM river data is unavailable. The map shows no current risk status.',
+    mapCounts: '{danger} at danger level · {warning} at warning level · {below} below warning · {unknown} unknown',
+    activeThresholds: '{count} station(s) at a DHM warning or danger threshold',
+    noAlertsTitle: 'No DHM warning threshold crossings in current station data',
+    weatherBusy: 'Checking official DHM rainfall stations…',
+    rainfallEmpty: 'No current timestamped rainfall readings are available for this selection.',
+    rainfallHeading: 'Rainfall observations from DHM',
+    rainfallUpdated: 'Station observation at {time}',
+    rainfallUnavailable: 'Official rainfall data is unavailable or its observation time could not be verified.',
+    unknown: 'Unknown',
+    belowWarning: 'Below warning',
+    danger: 'Danger level',
+    activeWarning: 'Warning level',
+    gaugeValue: 'Water level',
+    warningThreshold: 'Warning',
+    dangerThreshold: 'Danger',
+    monitorTitle: 'DHM river monitoring',
+    feedUnavailableTitle: 'Waiting for DHM river monitoring data',
+    feedUnavailableText: 'Current station readings and official thresholds will appear here when the DHM source is reachable.',
+    refreshCopy: 'DHM stations are checked every two minutes while this page is open.',
+    notConnected: 'Not connected',
+    connected: 'DHM data received',
+    stale: 'Data is old',
+    checking: 'Checking DHM…',
+    feedErrorTitle: 'DHM monitoring data is unavailable',
+    feedErrorText: 'No current risk status can be shown. Check DHM directly.',
+    liveRefresh: 'Checking DHM again in two minutes.',
+    noDistrict: 'All areas',
+    source: 'Source',
+    issued: 'Observed',
     openMap: 'Open larger map',
     weatherEyebrow: 'OFFICIAL WEATHER',
-    weatherTitle: 'Weather from DHM',
-    weatherUnavailable: 'Live district forecasts are not connected here yet.',
-    weatherCopy: 'For current official weather forecasts and warnings, check Nepal’s Department of Hydrology and Meteorology (DHM) directly.',
-    weatherNote: 'We’ll show updates here only after an official, reliable feed is verified.'
+    weatherTitle: 'DHM rainfall observations',
+    weatherUnavailable: 'Waiting for official DHM rainfall data…',
+    weatherCopy: 'These are station observations, not a forecast. Check DHM for official weather forecasts and warnings.',
+    weatherNote: 'Only timestamped, current observations are shown. No data does not mean no rain.',
+    chooseDistrict: 'All areas'
   });
   Object.assign(strings.ne, {
+    locationLabel: 'जिल्ला वा नदी छान्नुहोस्',
+    locationHelp: 'DHM ले दिएको जिल्ला वा नदीअनुसार मापन केन्द्र छान्नुहोस्।',
+    prototypeBanner: 'प्रोटोटाइप — आधिकारिक DHM निगरानी तथ्याङ्कको प्रतीक्षामा।',
     mapEyebrow: 'आफ्नो क्षेत्र हेर्नुहोस्',
-    mapTitle: 'नदी र आसपासका जिल्लाहरू',
-    mapRegion: 'नेपाल · तराई क्षेत्र',
+    mapTitle: 'DHM नदी केन्द्र र आसपासका क्षेत्र',
+    mapRegion: 'देशभरका नदी मापन केन्द्र',
     mapError: 'नक्सा खुल्न सकेन। इन्टरनेट जाँच्नुहोस् वा OpenStreetMap मा खोल्नुहोस्।',
     legendPin: 'जिल्लाको अनुमानित सन्दर्भ स्थान',
     legendRiver: 'नक्सामा देखाइएका नदीहरू',
-    mapCaveat: 'नदीहरू OpenStreetMap का नक्सा विवरण हुन्, प्रत्यक्ष नदी मापन होइनन्। पिनहरू जिल्लाका अनुमानित सन्दर्भ स्थान हुन्—बाढीको सीमा, मापन केन्द्र वा हालको जोखिमको सङ्केत होइनन्।',
+    legendDanger: 'DHM को खतराको तह पुगेको वा नाघेको',
+    legendWarning: 'DHM को चेतावनी तह पुगेको वा नाघेको',
+    legendBelow: 'चेतावनी तहभन्दा तल',
+    legendUnknown: 'हालको पुष्टि भएको मापन छैन',
+    mapCaveat: 'नदीका रेखाहरू नक्साका विवरण हुन्, प्रत्यक्ष मापन होइनन्। स्थिति ताजा तथ्याङ्क र प्रकाशित सीमा भएका DHM मापन केन्द्रमा मात्र लागू हुन्छ। “चेतावनी तहभन्दा तल” हुनु आसपासको क्षेत्र सुरक्षित छ भन्ने ग्यारेन्टी होइन।',
+    mapWaiting: 'आधिकारिक DHM नदी तथ्याङ्कको प्रतीक्षामा…',
+    prototypeConnected: 'प्रोटोटाइप — DHM केन्द्रको तथ्याङ्क जोडिएको छ। यो आपत्कालीन सेवा होइन।',
+    mapUpdated: 'DHM केन्द्रको तथ्याङ्क {time} मा प्राप्त भयो। स्थिति मापन केन्द्रमा मात्र लागू हुन्छ।',
+    mapNoWarnings: 'कुनै हालको मापनले DHM चेतावनी सीमा नाघेको छैन। निगरानी नभएका क्षेत्र सुरक्षित भएको पुष्टि हुँदैन।',
+    mapNoStations: 'यो छनोटका लागि DHM मापन केन्द्र सूचीमा छैन। यसले सुरक्षित भएको जनाउँदैन।',
+    mapUnavailable: 'प्रत्यक्ष DHM नदी तथ्याङ्क उपलब्ध छैन। नक्साले हालको जोखिम स्थिति देखाउँदैन।',
+    mapCounts: '{danger} खतरा तहमा · {warning} चेतावनी तहमा · {below} चेतावनीभन्दा तल · {unknown} अज्ञात',
+    activeThresholds: '{count} मापन केन्द्रमा DHM चेतावनी वा खतरा तह पुगेको छ',
+    noAlertsTitle: 'हालको DHM केन्द्र तथ्याङ्कमा चेतावनी सीमा नाघेको छैन',
+    weatherBusy: 'आधिकारिक DHM वर्षा केन्द्र जाँच हुँदैछ…',
+    rainfallEmpty: 'यो छनोटका लागि हालको समयसहितको वर्षा मापन उपलब्ध छैन।',
+    rainfallHeading: 'DHM वर्षा मापन',
+    rainfallUpdated: 'केन्द्रको मापन समय {time}',
+    rainfallUnavailable: 'आधिकारिक वर्षा तथ्याङ्क उपलब्ध छैन वा मापन समय पुष्टि गर्न सकिएन।',
+    unknown: 'अज्ञात',
+    belowWarning: 'चेतावनीभन्दा तल',
+    danger: 'खतरा तह',
+    activeWarning: 'चेतावनी तह',
+    gaugeValue: 'पानीको सतह',
+    warningThreshold: 'चेतावनी',
+    dangerThreshold: 'खतरा',
+    monitorTitle: 'DHM नदी निगरानी',
+    feedUnavailableTitle: 'DHM नदी निगरानी तथ्याङ्कको प्रतीक्षामा',
+    feedUnavailableText: 'DHM स्रोत उपलब्ध भएपछि हालका मापन र आधिकारिक सीमा यहाँ देखिनेछन्।',
+    refreshCopy: 'यो पृष्ठ खुला हुँदा DHM केन्द्र हरेक दुई मिनेटमा जाँचिन्छ।',
+    notConnected: 'जडान भएको छैन',
+    connected: 'DHM तथ्याङ्क प्राप्त',
+    stale: 'पुरानो तथ्याङ्क',
+    checking: 'DHM जाँच हुँदैछ…',
+    feedErrorTitle: 'DHM निगरानी तथ्याङ्क उपलब्ध छैन',
+    feedErrorText: 'हालको जोखिम स्थिति देखाउन सकिएन। DHM मा प्रत्यक्ष जाँच गर्नुहोस्।',
+    liveRefresh: 'दुई मिनेटमा DHM पुनः जाँच हुनेछ।',
+    noDistrict: 'सबै क्षेत्र',
+    source: 'स्रोत',
+    issued: 'मापन समय',
     openMap: 'ठूलो नक्सा खोल्नुहोस्',
     weatherEyebrow: 'आधिकारिक मौसम',
-    weatherTitle: 'जल तथा मौसम विज्ञान विभागबाट मौसम',
-    weatherUnavailable: 'जिल्लागत प्रत्यक्ष मौसम पूर्वानुमान यहाँ जोडिएको छैन।',
-    weatherCopy: 'हालको आधिकारिक मौसम पूर्वानुमान र चेतावनीका लागि जल तथा मौसम विज्ञान विभाग (DHM) मा हेर्नुहोस्।',
-    weatherNote: 'आधिकारिक र विश्वसनीय स्रोत पुष्टि भएपछि मात्र यहाँ अपडेट देखाइनेछ।'
+    weatherTitle: 'DHM वर्षा मापन',
+    weatherUnavailable: 'आधिकारिक DHM वर्षा तथ्याङ्कको प्रतीक्षामा…',
+    weatherCopy: 'यी मापन केन्द्रका तथ्याङ्क हुन्, पूर्वानुमान होइनन्। आधिकारिक पूर्वानुमान र चेतावनीका लागि DHM हेर्नुहोस्।',
+    weatherNote: 'समय पुष्टि भएको हालको मापन मात्र देखाइन्छ। तथ्याङ्क नहुनु भनेको पानी नपरेको होइन।',
+    chooseDistrict: 'सबै क्षेत्र'
   });
-  const districtsNe = { Bardiya: 'बर्दिया', Chitwan: 'चितवन', Rautahat: 'रौतहट', Saptari: 'सप्तरी', Sunsari: 'सुनसरी' };
+  const districtsNe = {
+    Bardiya: 'बर्दिया', Chitwan: 'चितवन', Rautahat: 'रौतहट', Saptari: 'सप्तरी',
+    Sunsari: 'सुनसरी', Nuwakot: 'नुवाकोट', Sindhupalchok: 'सिन्धुपाल्चोक',
+    Sindhuli: 'सिन्धुली', Rasuwa: 'रसुवा', Dhading: 'धादिङ', Makwanpur: 'मकवानपुर'
+  };
+  const riversNe = { Bhotekoshi: 'भोटेकोशी', 'Bhote Koshi': 'भोटेकोशी', Trishuli: 'त्रिशूली', Narayani: 'नारायणी', Koshi: 'कोशी', Karnali: 'कर्णाली', Bagmati: 'बागमती' };
   const districtLocations = {
     Bardiya: { coordinates: [28.205, 81.337], zoom: 10 },
     Chitwan: { coordinates: [27.529, 84.354], zoom: 10 },
@@ -50,10 +142,13 @@
     Sunsari: { coordinates: [26.606, 87.148], zoom: 10 }
   };
   let language = 'en';
-  let latestData = null;
+  let latestRiverData = null;
+  let latestRainfallData = null;
   let requestInFlight = false;
   let districtMap = null;
   const mapMarkers = new Map();
+  let referenceLayer = null;
+  let riverStationLayer = null;
   const $ = (selector) => document.querySelector(selector);
 
   function applyLanguage(next) {
@@ -71,11 +166,15 @@
       button.setAttribute('aria-pressed', String(active));
     });
     document.querySelectorAll('#district option').forEach((option) => {
-      if (option.value && districtsNe[option.value]) option.textContent = language === 'ne' ? districtsNe[option.value] : option.value;
-      else option.textContent = strings[language].chooseDistrict;
+      if (!option.value) option.textContent = strings[language].noDistrict;
+      else if (option.dataset.labelEn) {
+        option.textContent = language === 'ne' && option.dataset.labelNe ? option.dataset.labelNe : option.dataset.labelEn;
+      } else {
+        option.textContent = language === 'ne' && districtsNe[option.value] ? districtsNe[option.value] : option.value;
+      }
     });
     updateMapLabels();
-    renderData(latestData);
+    renderMonitoring();
   }
 
   function selectedMapView() {
@@ -89,11 +188,7 @@
       marker.setTooltipContent(label);
       marker.setPopupContent(`<strong>${label}</strong><br>${strings[language].legendPin}`);
     }
-    const view = selectedMapView();
-    $('#open-map-link').href = `https://www.openstreetmap.org/#map=${view.zoom}/${view.coordinates[0]}/${view.coordinates[1]}`;
-    if (districtMap) {
-      districtMap.setView(view.coordinates, view.zoom, { animate: false });
-    }
+    renderRiverMap();
   }
 
   function initializeMap() {
@@ -108,6 +203,8 @@
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(districtMap);
+      referenceLayer = window.L.layerGroup().addTo(districtMap);
+      riverStationLayer = window.L.layerGroup().addTo(districtMap);
       for (const [district, location] of Object.entries(districtLocations)) {
         const label = language === 'ne' ? districtsNe[district] : district;
         const marker = window.L.circleMarker(location.coordinates, {
@@ -116,13 +213,13 @@
           weight: 2,
           fillColor: '#74858a',
           fillOpacity: 1
-        }).addTo(districtMap);
+        }).addTo(referenceLayer);
         marker.bindTooltip(label, { direction: 'top', offset: [0, -7] });
         marker.bindPopup(`<strong>${label}</strong><br>${strings[language].legendPin}`);
         marker.on('click', () => {
           $('#district').value = district;
           updateMapLabels();
-          renderData(latestData);
+          renderMonitoring();
         });
         mapMarkers.set(district, marker);
       }
@@ -137,103 +234,301 @@
     }
   }
 
-  function validFeed(data) {
-    if (!data || typeof data.sourceName !== 'string' || !data.sourceName.trim() || !Number.isFinite(Date.parse(data.updatedAt)) || Date.parse(data.updatedAt) > Date.now() + 5 * 60 * 1000 || !Array.isArray(data.alerts) || data.alerts.length > 200) return false;
-    return data.alerts.every((alert) => alert && typeof alert.id === 'string' && typeof alert.locationEn === 'string' && typeof alert.locationNe === 'string' && ['advisory', 'warning', 'emergency'].includes(alert.level) && Number.isFinite(Date.parse(alert.issuedAt)) && Date.parse(alert.issuedAt) <= Date.now() + 5 * 60 * 1000 && typeof alert.instructionEn === 'string' && typeof alert.instructionNe === 'string' && typeof alert.sourceUrl === 'string' && /^https:\/\//i.test(alert.sourceUrl));
-  }
-
   function setConnection(state, labelKey) {
     const badge = $('#connection-state');
     badge.dataset.state = state;
     $('#connection-label').textContent = strings[language][labelKey];
   }
 
-  function createAlert(alert, sourceName) {
+  function displayTime(value) {
+    return new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Kathmandu'
+    }).format(new Date(value));
+  }
+
+  function selectedStations(stations) {
+    const selection = $('#district').value;
+    if (!selection) return stations;
+    if (selection.startsWith('river:')) {
+      const riverName = selection.slice(6).toLocaleLowerCase();
+      return stations.filter((station) => station.river.toLocaleLowerCase() === riverName);
+    }
+    return stations.filter((station) => station.district.toLocaleLowerCase() === selection.toLocaleLowerCase());
+  }
+
+  function currentRiverStatus(station) {
+    if (station.status === 'unknown' || !station.observedAt) return 'unknown';
+    const age = Date.now() - Date.parse(station.observedAt);
+    return age >= 0 && age <= staleAfterMs ? station.status : 'unknown';
+  }
+
+  function updateDistrictOptions(stations) {
+    const select = $('#district');
+    const previous = select.value;
+    const districts = [...new Set(stations.map((station) => station.district).filter(Boolean))]
+      .sort((left, right) => left.localeCompare(right));
+    const rivers = [...new Set(stations.map((station) => station.river).filter(Boolean))]
+      .sort((left, right) => left.localeCompare(right));
+    const allAreas = new Option(strings[language].noDistrict, '');
+    select.replaceChildren(allAreas);
+    for (const district of districts) {
+      const option = new Option(district, district);
+      option.dataset.labelEn = district;
+      if (districtsNe[district]) option.dataset.labelNe = districtsNe[district];
+      if (language === 'ne' && option.dataset.labelNe) option.textContent = option.dataset.labelNe;
+      select.add(option);
+    }
+    for (const river of rivers) {
+      const option = new Option(river, `river:${river}`);
+      option.dataset.labelEn = river;
+      const translation = Object.entries(riversNe).find(([key]) => key.toLocaleLowerCase().replaceAll(' ', '') === river.toLocaleLowerCase().replaceAll(' ', ''));
+      if (translation) option.dataset.labelNe = translation[1];
+      if (language === 'ne' && option.dataset.labelNe) option.textContent = option.dataset.labelNe;
+      select.add(option);
+    }
+    if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  }
+
+  function markerColor(status) {
+    return {
+      danger: '#a63d35',
+      warning: '#d58a27',
+      'below-warning': '#34829a',
+      unknown: '#74858a'
+    }[status] || '#74858a';
+  }
+
+  function createStationPopup(station) {
+    const content = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = station.name;
+    const status = document.createElement('p');
+    const currentStatus = currentRiverStatus(station);
+    status.textContent = strings[language][currentStatus === 'warning' ? 'activeWarning' : currentStatus === 'below-warning' ? 'belowWarning' : currentStatus] || strings[language].unknown;
+    content.append(title, status);
+    if (station.river) {
+      const river = document.createElement('p');
+      river.textContent = station.river;
+      content.append(river);
+    }
+    if (station.level !== null) {
+      const level = document.createElement('p');
+      level.textContent = `${strings[language].gaugeValue}: ${station.level}`;
+      content.append(level);
+    }
+    if (station.observedAt) {
+      const observed = document.createElement('p');
+      observed.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
+      content.append(observed);
+    }
+    return content;
+  }
+
+  function renderRiverMap() {
+    if (!districtMap || !riverStationLayer || !referenceLayer) return;
+    riverStationLayer.clearLayers();
+    const hasData = Boolean(latestRiverData);
+    if (hasData) {
+      if (districtMap.hasLayer(referenceLayer)) districtMap.removeLayer(referenceLayer);
+      const stations = selectedStations(latestRiverData.stations);
+      for (const station of stations) {
+        const marker = window.L.circleMarker([station.lat, station.lon], {
+          radius: currentRiverStatus(station) === 'danger' || currentRiverStatus(station) === 'warning' ? 8 : 6,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: markerColor(currentRiverStatus(station)),
+          fillOpacity: 1
+        }).addTo(riverStationLayer);
+        const tooltip = document.createElement('span');
+        tooltip.textContent = station.name;
+        marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
+        marker.bindPopup(createStationPopup(station));
+      }
+      if (stations.length) {
+        const bounds = window.L.latLngBounds(stations.map((station) => [station.lat, station.lon]));
+        districtMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 9, animate: false });
+      } else {
+        const view = selectedMapView();
+        districtMap.setView(view.coordinates, view.zoom, { animate: false });
+      }
+    } else {
+      if (!districtMap.hasLayer(referenceLayer)) referenceLayer.addTo(districtMap);
+      const view = selectedMapView();
+      districtMap.setView(view.coordinates, view.zoom, { animate: false });
+    }
+    const center = districtMap.getCenter();
+    $('#open-map-link').href = `https://www.openstreetmap.org/#map=${districtMap.getZoom()}/${center.lat}/${center.lng}`;
+  }
+
+  function createStationCard(station) {
     const card = document.createElement('article');
     card.className = 'alert-card';
     const level = document.createElement('span');
-    level.className = `alert-level ${alert.level}`;
-    level.textContent = strings[language][alert.level];
+    const currentStatus = currentRiverStatus(station);
+    level.className = `alert-level ${currentStatus === 'danger' ? 'emergency' : currentStatus}`;
+    level.textContent = strings[language][currentStatus === 'below-warning' ? 'belowWarning' : currentStatus === 'warning' ? 'activeWarning' : currentStatus] || strings[language].unknown;
     const copy = document.createElement('div');
     copy.className = 'alert-copy';
     const title = document.createElement('h3');
-    title.textContent = language === 'ne' ? alert.locationNe : alert.locationEn;
-    const instruction = document.createElement('p');
-    instruction.textContent = language === 'ne' ? alert.instructionNe : alert.instructionEn;
+    title.textContent = station.name;
+    const details = document.createElement('p');
+    const value = station.level === null ? strings[language].unknown : `${station.level}`;
+    details.textContent = `${strings[language].gaugeValue}: ${value}${station.warningLevel === null ? '' : ` · ${strings[language].warningThreshold}: ${station.warningLevel}`}${station.dangerLevel === null ? '' : ` · ${strings[language].dangerThreshold}: ${station.dangerLevel}`}`;
     const source = document.createElement('span');
     source.className = 'alert-source';
-    source.append(`${strings[language].source}: ${sourceName} · `);
-    const link = document.createElement('a');
-    link.href = alert.sourceUrl;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = strings[language].sourceLink;
-    source.append(link);
-    copy.append(title, instruction, source);
+    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: DHM River Watch`;
+    copy.append(title, details, source);
     const time = document.createElement('time');
     time.className = 'alert-time';
-    time.dateTime = new Date(alert.issuedAt).toISOString();
-    time.textContent = `${strings[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(alert.issuedAt))}`;
+    if (station.observedAt) {
+      time.dateTime = station.observedAt;
+      time.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
+    } else {
+      time.textContent = strings[language].unknown;
+    }
     card.append(level, copy, time);
     return card;
   }
 
-  function renderData(data) {
+  function renderRainfall() {
+    const list = $('#rainfall-list');
+    list.replaceChildren();
+    if (!latestRainfallData) {
+      $('#rainfall-state span:last-child').textContent = strings[language].rainfallUnavailable;
+      return;
+    }
+    const stations = selectedStations(latestRainfallData.stations).filter((station) => {
+      const age = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
+      return station.current && station.observedAt && age >= 0 && age <= staleAfterMs && station.value !== null;
+    });
+    if (!stations.length) {
+      $('#rainfall-state span:last-child').textContent = strings[language].rainfallEmpty;
+      return;
+    }
+    $('#rainfall-state span:last-child').textContent = `${latestRainfallData.source} · ${strings[language].issued}: ${displayTime(latestRainfallData.generatedAt)}`;
+    stations.slice(0, 8).forEach((station) => {
+      const item = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = station.name;
+      const value = document.createElement('span');
+      value.textContent = `${station.value} ${station.unit}`;
+      const time = document.createElement('time');
+      time.dateTime = station.observedAt;
+      time.textContent = displayTime(station.observedAt);
+      item.append(name, value, time);
+      list.append(item);
+    });
+  }
+
+  function renderMonitoring() {
     const list = $('#alert-list');
     list.replaceChildren();
     const meta = $('#feed-meta');
-    if (!feedUrl) {
-      setConnection('disconnected', 'notConnected');
-      $('#feed-message').textContent = strings[language].feedUnavailableTitle;
-      $('#feed-description').textContent = strings[language].feedUnavailableText;
+    const mapStatus = $('#map-data-status');
+    if (!latestRiverData) {
+      setConnection('error', 'notConnected');
+      $('#feed-message').textContent = strings[language].feedErrorTitle;
+      $('#feed-description').textContent = strings[language].feedErrorText;
       $('#refresh-copy').textContent = strings[language].refreshCopy;
+      mapStatus.textContent = strings[language].mapUnavailable;
       meta.hidden = true;
+      renderRiverMap();
+      renderRainfall();
       return;
     }
-    if (!data) return;
-    const updatedAt = new Date(data.updatedAt);
-    const stale = Date.now() - updatedAt.getTime() > staleAfterMs;
-    const district = $('#district').value;
-    const alerts = data.alerts.filter((alert) => !district || alert.locationEn.toLowerCase().includes(district.toLowerCase()));
-    setConnection(stale ? 'stale' : 'connected', stale ? 'stale' : 'connected');
-    $('#feed-message').textContent = stale ? strings[language].staleTitle : alerts.length ? strings[language].alertTitle : strings[language].noAlertsTitle;
-    $('#feed-description').textContent = stale ? strings[language].staleText : alerts.length ? '' : strings[language].noAlertsText;
+    updateDistrictOptions(latestRiverData.stations);
+    const stations = selectedStations(latestRiverData.stations);
+    const danger = stations.filter((station) => currentRiverStatus(station) === 'danger').length;
+    const warning = stations.filter((station) => currentRiverStatus(station) === 'warning').length;
+    const below = stations.filter((station) => currentRiverStatus(station) === 'below-warning').length;
+    const unknown = stations.length - danger - warning - below;
+    const hasCurrent = danger + warning + below > 0;
+    setConnection(hasCurrent ? 'connected' : 'stale', hasCurrent ? 'connected' : 'stale');
+    $('#feed-message').textContent = danger || warning
+      ? strings[language].activeThresholds.replace('{count}', danger + warning)
+      : stations.length ? strings[language].noAlertsTitle : strings[language].mapNoStations;
+    $('#feed-description').textContent = stations.length
+      ? strings[language].mapCounts.replace('{danger}', danger).replace('{warning}', warning).replace('{below}', below).replace('{unknown}', unknown)
+      : strings[language].mapNoStations;
     $('#refresh-copy').textContent = strings[language].liveRefresh;
     meta.hidden = false;
-    meta.textContent = `${strings[language].source}: ${data.sourceName} · ${strings[language].issued}: ${new Intl.DateTimeFormat(language === 'ne' ? 'ne-NP' : 'en-NP', { dateStyle: 'medium', timeStyle: 'short' }).format(updatedAt)}`;
-    if (!stale) alerts.forEach((alert) => list.append(createAlert(alert, data.sourceName)));
+    meta.textContent = `${strings[language].source}: DHM River Watch · ${strings[language].issued}: ${displayTime(latestRiverData.generatedAt)}`;
+    mapStatus.textContent = stations.length
+      ? `${strings[language].mapUpdated.replace('{time}', displayTime(latestRiverData.generatedAt))} ${danger || warning ? strings[language].mapCounts.replace('{danger}', danger).replace('{warning}', warning).replace('{below}', below).replace('{unknown}', unknown) : strings[language].mapNoWarnings}`
+      : strings[language].mapNoStations;
+    if (danger || warning) {
+      stations.filter((station) => ['danger', 'warning'].includes(currentRiverStatus(station)))
+        .sort((left, right) => (currentRiverStatus(left) === 'danger' ? -1 : 1) - (currentRiverStatus(right) === 'danger' ? -1 : 1))
+        .forEach((station) => list.append(createStationCard(station)));
+    } else if (stations.length) {
+      const noWarnings = document.createElement('p');
+      noWarnings.className = 'no-active-alerts';
+      noWarnings.textContent = strings[language].mapNoWarnings;
+      list.append(noWarnings);
+    }
+    renderRiverMap();
+    renderRainfall();
   }
 
-  async function checkFeed() {
-    if (!feedUrl || requestInFlight) { renderData(latestData); return; }
+  function validRiverResponse(data) {
+    return data && data.sourceUrl === 'https://www.dhm.gov.np/hydrology/river-watch' &&
+      Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
+      data.stations.every((station) => station && typeof station.name === 'string' &&
+        Number.isFinite(station.lat) && Number.isFinite(station.lon) &&
+        ['danger', 'warning', 'below-warning', 'unknown'].includes(station.status) &&
+        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))));
+  }
+
+  function validRainfallResponse(data) {
+    return data && data.sourceUrl === 'https://hydrology.gov.np/#/rainfall_watch' &&
+      Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
+      data.stations.every((station) => station && typeof station.name === 'string' &&
+        Number.isFinite(station.lat) && Number.isFinite(station.lon) &&
+        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))) &&
+        (station.value === null || Number.isFinite(station.value)) && typeof station.current === 'boolean');
+  }
+
+  function updateBanner(connected) {
+    const key = connected ? 'prototypeConnected' : 'prototypeBanner';
+    const banner = $('.prototype-banner [data-i18n]');
+    if (banner) banner.textContent = strings[language][key];
+  }
+
+  async function fetchJson(url) {
+    const response = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error(`Monitoring request failed with status ${response.status}`);
+    return response.json();
+  }
+
+  async function checkMonitoring() {
+    if (requestInFlight) return;
     requestInFlight = true;
     const button = $('#refresh-button');
     button.disabled = true;
     $('#refresh-copy').textContent = strings[language].checking;
+    $('#rainfall-state span:last-child').textContent = strings[language].weatherBusy;
     try {
-      const response = await fetch(feedUrl, { cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error(`Feed request failed: ${response.status}`);
-      const data = await response.json();
-      if (!validFeed(data)) {
-        latestData = null;
-        setConnection('error', 'notConnected');
-        $('#feed-message').textContent = strings[language].invalidDataTitle;
-        $('#feed-description').textContent = strings[language].invalidDataText;
-        $('#alert-list').replaceChildren();
-        $('#feed-meta').hidden = true;
-        return;
+      const [riverResult, rainfallResult] = await Promise.allSettled([
+        fetchJson(riverApiUrl),
+        fetchJson(rainfallApiUrl)
+      ]);
+      if (riverResult.status === 'fulfilled' && validRiverResponse(riverResult.value)) {
+        latestRiverData = riverResult.value;
+        updateBanner(true);
+      } else {
+        latestRiverData = null;
+        updateBanner(false);
+        console.error('Unable to load verified DHM river station data:', riverResult.status === 'rejected' ? riverResult.reason : 'Invalid API response');
       }
-      latestData = data;
-      renderData(latestData);
-    } catch (error) {
-      latestData = null;
-      setConnection('error', 'notConnected');
-      $('#feed-message').textContent = strings[language].feedErrorTitle;
-      $('#feed-description').textContent = strings[language].feedErrorText;
-      $('#alert-list').replaceChildren();
-      $('#feed-meta').hidden = true;
-      $('#refresh-copy').textContent = strings[language].refreshCopy;
-      console.error('Unable to load flood monitoring feed:', error);
+      latestRainfallData = rainfallResult.status === 'fulfilled' && validRainfallResponse(rainfallResult.value)
+        ? rainfallResult.value
+        : null;
+      if (!latestRainfallData && rainfallResult.status === 'rejected') {
+        console.error('Unable to load DHM rainfall station data:', rainfallResult.reason);
+      }
+      renderMonitoring();
     } finally {
       requestInFlight = false;
       button.disabled = false;
@@ -242,23 +537,25 @@
 
   try { language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en'; } catch (error) { console.warn('Saved language preference could not be read.', error); }
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
-  $('#refresh-button').addEventListener('click', checkFeed);
+  $('#refresh-button').addEventListener('click', checkMonitoring);
   $('#district').addEventListener('change', () => {
     updateMapLabels();
-    renderData(latestData);
+    renderMonitoring();
   });
   applyLanguage(language);
   initializeMap();
-  if (feedUrl) {
-    if (!/^https:\/\//i.test(feedUrl)) {
-      setConnection('error', 'notConnected');
-      $('#feed-message').textContent = strings[language].invalidDataTitle;
-      $('#feed-description').textContent = strings[language].invalidDataText;
-      console.error('Flood monitoring feed URL must use HTTPS.');
-    } else {
-      checkFeed();
-      const timer = window.setInterval(checkFeed, pollIntervalMs);
-      window.addEventListener('beforeunload', () => window.clearInterval(timer), { once: true });
+  checkMonitoring();
+  const timer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      renderMonitoring();
+      checkMonitoring();
     }
-  }
+  }, pollIntervalMs);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      renderMonitoring();
+      checkMonitoring();
+    }
+  });
+  window.addEventListener('beforeunload', () => window.clearInterval(timer), { once: true });
 })();

@@ -72,21 +72,25 @@
           <div id="district-map" role="application" aria-label="Map of Nepal with district reference points and rivers"></div>
           <div id="map-error" class="map-error" hidden data-i18n="mapError">The map could not load. Check your connection or open the map in OpenStreetMap.</div>
           <div class="map-legend">
-            <span class="legend-item"><span class="legend-pin" aria-hidden="true"></span><span data-i18n="legendPin">Approximate district reference point</span></span>
-            <span class="legend-item"><span class="legend-river" aria-hidden="true"></span><span data-i18n="legendRiver">Rivers shown on the map</span></span>
+            <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">At or above DHM danger level</span></span>
+            <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">At or above DHM warning level</span></span>
+            <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below warning level</span></span>
+            <span class="legend-item"><span class="legend-pin" aria-hidden="true"></span><span data-i18n="legendUnknown">No current verified reading</span></span>
           </div>
-          <p class="map-caveat" data-i18n="mapCaveat">Rivers are map features from OpenStreetMap, not live river readings. Pins are approximate district reference points—not flood boundaries, sensor locations or a statement of current risk.</p>
+          <p class="map-caveat" data-i18n="mapCaveat">River lines are map features, not live readings. Status applies only to DHM monitoring stations with fresh data and published thresholds. “Below warning level” is not a guarantee of safety in the surrounding area.</p>
+          <p class="map-data-state" id="map-data-status" role="status" aria-live="polite" data-i18n="mapWaiting">Waiting for official DHM river data…</p>
           <a class="map-link" id="open-map-link" href="https://www.openstreetmap.org/#map=7/28.1/84.0" target="_blank" rel="noopener noreferrer"><span data-i18n="openMap">Open larger map</span><span aria-hidden="true">↗</span></a>
         </article>
 
         <aside class="weather-card" aria-labelledby="weather-title">
           <div class="weather-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 .7-7.94A5.5 5.5 0 0 1 18 12a3 3 0 0 1-.5 6H7Z"/><path d="m9 20-1 2m6-2-1 2m6-2-1 2"/></svg></div>
           <p class="eyebrow" data-i18n="weatherEyebrow">OFFICIAL WEATHER</p>
-          <h2 id="weather-title" data-i18n="weatherTitle">Weather from DHM</h2>
-          <div class="weather-status"><span class="status-pip" aria-hidden="true"></span><span data-i18n="weatherUnavailable">Live district forecasts are not connected here yet.</span></div>
-          <p class="weather-copy" data-i18n="weatherCopy">For current official weather forecasts and warnings, check Nepal’s Department of Hydrology and Meteorology (DHM) directly.</p>
+          <h2 id="weather-title" data-i18n="weatherTitle">DHM rainfall observations</h2>
+          <div class="weather-status" id="rainfall-state" role="status" aria-live="polite"><span class="status-pip" aria-hidden="true"></span><span data-i18n="weatherUnavailable">Waiting for official DHM rainfall data…</span></div>
+          <ul class="rainfall-list" id="rainfall-list"></ul>
+          <p class="weather-copy" data-i18n="weatherCopy">These are station observations, not a forecast. Check DHM for official weather forecasts and warnings.</p>
           <a class="weather-link" href="https://dhm.gov.np/" target="_blank" rel="noopener noreferrer"><span data-i18n="visitDhm">Visit DHM website</span><span aria-hidden="true">↗</span></a>
-          <p class="weather-note" data-i18n="weatherNote">We’ll show updates here only after an official, reliable feed is verified.</p>
+          <p class="weather-note" data-i18n="weatherNote">Only timestamped, current observations are shown. No data does not mean no rain.</p>
         </aside>
       </section>
 
