@@ -75,6 +75,7 @@
           <div id="map-error" class="map-error" hidden data-i18n="mapError">The map could not load. Check your connection or open the map in OpenStreetMap.</div>
           <div class="map-legend">
             <span class="legend-item"><span class="legend-pin legend-priority" aria-hidden="true"></span><span data-i18n="priorityLegend">Flood-affected locations (approximate area references)</span></span>
+            <span class="legend-item"><span class="legend-pin legend-bipad" aria-hidden="true"></span><span data-i18n="legendBipad">BIPAD gauges (separate source)</span></span>
             <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">At or above DHM danger level</span></span>
             <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">At or above DHM warning level</span></span>
             <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below warning level</span></span>
@@ -128,6 +129,41 @@
           </div>
         </div>
         <div class="alert-list" id="alert-list" aria-live="polite"></div>
+      </section>
+
+      <section class="monitor-card bipad-monitor-card" aria-labelledby="bipad-title">
+        <div class="monitor-topline">
+          <div class="monitor-heading">
+            <span class="monitor-icon bipad-monitor-icon" aria-hidden="true">B</span>
+            <div>
+              <p class="eyebrow">BIPAD PORTAL</p>
+              <h2 id="bipad-title" data-i18n="bipadTitle">BIPAD Portal monitoring</h2>
+            </div>
+          </div>
+          <span class="bipad-independence" data-i18n="bipadIndependent">Independent feed — shown separately from DHM</span>
+        </div>
+        <div class="bipad-monitor-body">
+          <p id="bipad-state" class="bipad-state" role="status" aria-live="polite">Waiting for BIPAD feeds…</p>
+          <p class="bipad-caveat" data-i18n="bipadFreshness">Only readings no older than 30 minutes are classified.</p>
+          <div class="bipad-data-grid">
+            <section aria-labelledby="bipad-river-heading">
+              <h3 id="bipad-river-heading" data-i18n="bipadRiverTitle">BIPAD river readings</h3>
+              <p class="bipad-feed-state" id="bipad-river-state" role="status">Waiting…</p>
+              <div class="alert-list" id="bipad-river-list" aria-live="polite"></div>
+            </section>
+            <section aria-labelledby="bipad-rain-heading">
+              <h3 id="bipad-rain-heading" data-i18n="bipadRainTitle">BIPAD rainfall readings</h3>
+              <p class="bipad-feed-state" id="bipad-rain-state" role="status">Waiting…</p>
+              <ul class="rainfall-list" id="bipad-rainfall-list"></ul>
+            </section>
+          </div>
+          <section aria-labelledby="bipad-alert-heading">
+            <h3 id="bipad-alert-heading" data-i18n="bipadAlertTitle">Recent verified flood-related alerts</h3>
+            <p class="bipad-feed-state" id="bipad-alert-state" role="status">Waiting…</p>
+            <div class="alert-list" id="bipad-alert-list" aria-live="polite"></div>
+          </section>
+          <a class="bipad-link" href="https://bipadportal.gov.np/realtime/" target="_blank" rel="noopener noreferrer" data-i18n="viewBipad">Open BIPAD Portal</a>
+        </div>
       </section>
 
       <section class="trust-strip" id="sources" aria-label="Information standards">

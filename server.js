@@ -6,8 +6,19 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 8000;
 const MAX_RESPONSE_BYTES = 3 * 1024 * 1024;
 const MAX_OBSERVATION_AGE_MS = 30 * 60 * 1000;
+const MAX_ALERT_AGE_MS = 24 * 60 * 60 * 1000;
 const RIVER_URL = 'https://www.dhm.gov.np/frontend_dhm/site/getRiverWatchFilter';
 const RAINFALL_URL = 'https://www.dhm.gov.np/frontend_dhm/hydrology/getRainfallFilter';
+const BIPAD_API = 'https://bipadportal.gov.np/api/v1';
+const PRIORITY_DISTRICTS = [
+  { name: 'Rasuwa', aliases: ['rasuwa', 'rasuwagadhi', 'timure', 'syafrubesi'] },
+  { name: 'Nuwakot', aliases: ['nuwakot', 'bidur', 'belkotgadhi'] },
+  { name: 'Dhading', aliases: ['dhading', 'galchhi', 'galchi', 'gajuri', 'benighat', 'rorang'] },
+  { name: 'Gorkha', aliases: ['gorkha', 'shahid lakhan', 'gandaki'] },
+  { name: 'Chitwan', aliases: ['chitwan', 'ichchhakamana', 'ichchhya kamana'] },
+  { name: 'Tanahun', aliases: ['tanahun', 'devghat', 'aanbukhaireni', 'aanbu khaireni'] },
+  { name: 'East Nawalparasi', aliases: ['east nawalparasi', 'nawalparasi east', 'nawalpur'] }
+];
 
 function numberOrNull(value) {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -24,6 +35,7 @@ function dateOrNull(value) {
 
 function rowsFrom(payload) {
   if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.results)) return payload.results;
   const data = payload && payload.data;
   if (Array.isArray(data)) return data.flatMap((entry) => Array.isArray(entry) ? entry : [entry]);
   if (!data || typeof data !== 'object') return [];
@@ -31,6 +43,54 @@ function rowsFrom(payload) {
     if (Array.isArray(data[key])) return data[key];
   }
   return [];
+}
+
+function textValue(value) {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object') {
+    return String(value.title ?? value.name ?? value.nameEn ?? value.name_en ?? '').trim();
+  }
+  return '';
+}
+
+function priorityDistrictFor(record) {
+  const station = record.station && typeof record.station === 'object' ? record.station : {};
+  const district = textValue(
+    record.district ?? record.districtName ?? record.district_name ??
+    station.district ?? station.districtName ?? station.district_name
+  ).toLocaleLowerCase();
+  const description = [
+    record.title, record.description, record.stationName, record.station_name,
+    record.location, record.place, station.title, station.name, station.location
+  ].map(textValue).join(' ').toLocaleLowerCase();
+  for (const entry of PRIORITY_DISTRICTS) {
+    if (entry.aliases.some((alias) =>
+      district === alias || description.includes(alias)
+    )) return entry.name;
+  }
+  return '';
+}
+
+function coordinatesFrom(record) {
+  const station = record.station && typeof record.station === 'object' ? record.station : {};
+  const point = record.point ?? record.geometry ?? station.point ?? station.geometry;
+  const coordinates = Array.isArray(point) ? point : point?.coordinates;
+  if (Array.isArray(coordinates) && coordinates.length >= 2) {
+    return { lon: numberOrNull(coordinates[0]), lat: numberOrNull(coordinates[1]) };
+  }
+  return {
+    lat: numberOrNull(record.latitude ?? record.lat ?? station.latitude ?? station.lat),
+    lon: numberOrNull(record.longitude ?? record.lon ?? record.lng ?? station.longitude ?? station.lon ?? station.lng)
+  };
+}
+
+function classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now) {
+  const age = observedAt ? now - Date.parse(observedAt) : Infinity;
+  if (
+    level === null || warningLevel === null || dangerLevel === null ||
+    dangerLevel < warningLevel || age < 0 || age > MAX_OBSERVATION_AGE_MS
+  ) return 'unknown';
+  return level >= dangerLevel ? 'danger' : level >= warningLevel ? 'warning' : 'below-warning';
 }
 
 function normalizeRiverStations(payload, now = Date.now()) {
@@ -56,19 +116,7 @@ function normalizeRiverStations(payload, now = Date.now()) {
     );
     const warningLevel = numberOrNull(station.warning_level ?? station.warningLevel);
     const dangerLevel = numberOrNull(station.danger_level ?? station.dangerLevel);
-    const age = observedAt ? now - Date.parse(observedAt) : Infinity;
-    let status = 'unknown';
-
-    if (
-      level !== null &&
-      warningLevel !== null &&
-      dangerLevel !== null &&
-      dangerLevel >= warningLevel &&
-      age >= 0 &&
-      age <= MAX_OBSERVATION_AGE_MS
-    ) {
-      status = level >= dangerLevel ? 'danger' : level >= warningLevel ? 'warning' : 'below-warning';
-    }
+    const status = classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now);
 
     return [{
       id: String(station.id ?? station.station_id ?? `${lat},${lon}`),
@@ -85,6 +133,38 @@ function normalizeRiverStations(payload, now = Date.now()) {
       status
     }];
   });
+}
+
+function normalizeBipadRiverStations(payload, now = Date.now()) {
+  const rows = rowsFrom(payload);
+  if (!rows.length) throw new Error('BIPAD river response contained no readings');
+
+  const stations = rows.slice(0, 1000).flatMap((reading) => {
+    if (!reading || typeof reading !== 'object') return [];
+    const district = priorityDistrictFor(reading);
+    if (!district) return [];
+    const { lat, lon } = coordinatesFrom(reading);
+    const observedAt = dateOrNull(reading.waterLevelOn ?? reading.water_level_on);
+    const level = numberOrNull(reading.waterLevel ?? reading.water_level);
+    const warningLevel = numberOrNull(reading.warningLevel ?? reading.warning_level);
+    const dangerLevel = numberOrNull(reading.dangerLevel ?? reading.danger_level);
+    const status = classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now);
+    return [{
+      id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
+      name: textValue(reading.title ?? reading.name ?? reading.station) || 'Unnamed BIPAD gauge',
+      river: textValue(reading.river ?? reading.riverName ?? reading.river_name ?? reading.basin),
+      district,
+      lat: lat !== null && lat >= 26 && lat <= 31.5 ? lat : null,
+      lon: lon !== null && lon >= 80 && lon <= 89.5 ? lon : null,
+      level,
+      warningLevel,
+      dangerLevel,
+      observedAt,
+      status
+    }];
+  });
+  if (!stations.length) throw new Error('BIPAD river readings could not be matched to the priority districts');
+  return stations;
 }
 
 function normalizeRainfallStations(payload, now = Date.now()) {
@@ -111,6 +191,64 @@ function normalizeRainfallStations(payload, now = Date.now()) {
       unit,
       observedAt,
       current: value !== null && observedAt !== null && age >= 0 && age <= MAX_OBSERVATION_AGE_MS
+    }];
+  });
+}
+
+function normalizeBipadRainfallStations(payload, now = Date.now()) {
+  const rows = rowsFrom(payload);
+  if (!rows.length) throw new Error('BIPAD rainfall response contained no readings');
+
+  const stations = rows.slice(0, 1000).flatMap((reading) => {
+    if (!reading || typeof reading !== 'object') return [];
+    const district = priorityDistrictFor(reading);
+    if (!district) return [];
+    const observedAt = dateOrNull(reading.measuredOn ?? reading.measured_on);
+    const averages = Array.isArray(reading.averages) ? reading.averages : [];
+    const hourly = averages.find((average) => Number(average.interval) === 1);
+    const value = numberOrNull(hourly?.value ?? reading.value ?? reading.rainfall);
+    const age = observedAt ? now - Date.parse(observedAt) : Infinity;
+    return [{
+      id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
+      name: textValue(reading.title ?? reading.stationName ?? reading.station_name ?? reading.station) || 'Unnamed BIPAD rain gauge',
+      district,
+      lat: coordinatesFrom(reading).lat,
+      lon: coordinatesFrom(reading).lon,
+      value,
+      unit: 'mm / 1h',
+      observedAt,
+      current: value !== null && observedAt !== null && age >= 0 && age <= MAX_OBSERVATION_AGE_MS
+    }];
+  });
+  if (!stations.length) throw new Error('BIPAD rainfall readings could not be matched to the priority districts');
+  return stations;
+}
+
+function normalizeBipadAlerts(payload, now = Date.now()) {
+  const rows = rowsFrom(payload);
+  if (!rows.length) return [];
+
+  return rows.slice(0, 1000).flatMap((alert) => {
+    if (!alert || alert.verified !== true) return [];
+    const district = priorityDistrictFor(alert);
+    if (!district) return [];
+    const type = textValue(alert.referenceType ?? alert.reference_type ?? alert.hazard ?? alert.type).toLocaleLowerCase();
+    const title = textValue(alert.title ?? alert.name);
+    const description = textValue(alert.description);
+    if (!/(river|flood|inundat|बाढी|नदी)/i.test(`${type} ${title} ${description}`)) return [];
+    const observedAt = dateOrNull(alert.startedOn ?? alert.started_on ?? alert.createdOn ?? alert.created_on);
+    const age = observedAt ? now - Date.parse(observedAt) : Infinity;
+    if (age < 0 || age > MAX_ALERT_AGE_MS) return [];
+    const { lat, lon } = coordinatesFrom(alert);
+    return [{
+      id: String(alert.id ?? `${district}:${title}:${observedAt}`),
+      title: title || 'Verified BIPAD flood-related alert',
+      description,
+      district,
+      type: type || 'flood',
+      observedAt,
+      lat: lat !== null && lat >= 26 && lat <= 31.5 ? lat : null,
+      lon: lon !== null && lon >= 80 && lon <= 89.5 ? lon : null
     }];
   });
 }
@@ -180,6 +318,41 @@ async function getRainfallStations() {
   };
 }
 
+async function getBipadRiverStations() {
+  const url = `${BIPAD_API}/river/?limit=100&ordering=-water_level_on&format=json`;
+  const payload = await fetchOfficialJson(url);
+  return {
+    source: 'BIPAD Portal river observations',
+    sourceUrl: url,
+    generatedAt: new Date().toISOString(),
+    freshnessLimitMinutes: MAX_OBSERVATION_AGE_MS / 60000,
+    stations: normalizeBipadRiverStations(payload)
+  };
+}
+
+async function getBipadRainfallStations() {
+  const url = `${BIPAD_API}/rain/?limit=100&ordering=-measured_on&format=json`;
+  const payload = await fetchOfficialJson(url);
+  return {
+    source: 'BIPAD Portal rainfall observations',
+    sourceUrl: url,
+    generatedAt: new Date().toISOString(),
+    freshnessLimitMinutes: MAX_OBSERVATION_AGE_MS / 60000,
+    stations: normalizeBipadRainfallStations(payload)
+  };
+}
+
+async function getBipadAlerts() {
+  const url = `${BIPAD_API}/alert/?limit=100&ordering=-createdOn&format=json`;
+  const payload = await fetchOfficialJson(url);
+  return {
+    source: 'BIPAD Portal verified alerts',
+    sourceUrl: url,
+    generatedAt: new Date().toISOString(),
+    alerts: normalizeBipadAlerts(payload)
+  };
+}
+
 function sendJson(response, status, value) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -240,21 +413,26 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (pathname === '/api/river-stations' || pathname === '/api/rainfall-stations') {
+  const sourceRoutes = {
+    '/api/river-stations': getRiverStations,
+    '/api/rainfall-stations': getRainfallStations,
+    '/api/bipad/river': getBipadRiverStations,
+    '/api/bipad/rain': getBipadRainfallStations,
+    '/api/bipad/alerts': getBipadAlerts
+  };
+  if (Object.hasOwn(sourceRoutes, pathname)) {
     if (request.method !== 'GET') {
       sendJson(response, 405, { error: 'method_not_allowed' });
       return;
     }
     try {
-      const data = pathname === '/api/river-stations'
-        ? await getRiverStations()
-        : await getRainfallStations();
+      const data = await sourceRoutes[pathname]();
       sendJson(response, 200, data);
     } catch (error) {
-      console.error(`DHM request failed for ${pathname}:`, error);
+      console.error(`Monitoring request failed for ${pathname}:`, error);
       sendJson(response, 502, {
         error: 'official_source_unavailable',
-        message: 'DHM data could not be verified. No current risk or safe status is available.'
+        message: 'Official data could not be verified. No current risk or safe status is available.'
       });
     }
     return;
@@ -273,4 +451,11 @@ if (require.main === module) {
   });
 }
 
-module.exports = { normalizeRiverStations, normalizeRainfallStations, server };
+module.exports = {
+  normalizeRiverStations,
+  normalizeRainfallStations,
+  normalizeBipadRiverStations,
+  normalizeBipadRainfallStations,
+  normalizeBipadAlerts,
+  server
+};

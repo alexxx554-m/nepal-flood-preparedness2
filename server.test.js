@@ -1,6 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizeRainfallStations, normalizeRiverStations } = require('./server');
+const {
+  normalizeBipadAlerts,
+  normalizeBipadRainfallStations,
+  normalizeBipadRiverStations,
+  normalizeRainfallStations,
+  normalizeRiverStations
+} = require('./server');
 
 const now = Date.parse('2026-12-18T09:00:00+05:45');
 
@@ -65,4 +71,108 @@ test('rainfall readings require a recent observation timestamp', () => {
   assert.equal(rows[0].current, true);
   assert.equal(rows[0].value, 12.5);
   assert.equal(rows[1].current, false);
+});
+
+test('BIPAD river readings use their own timestamped levels and only match priority areas', () => {
+  const rows = normalizeBipadRiverStations({
+    results: [
+      {
+        id: 501,
+        title: 'Trishuli at Bidur',
+        district: 'Nuwakot',
+        point: { type: 'Point', coordinates: [85.16, 27.90] },
+        waterLevel: 4.2,
+        warningLevel: 3,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 502,
+        title: 'Babai at Gulariya',
+        district: 'Bardiya',
+        waterLevel: 4.2,
+        warningLevel: 3,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 503,
+        title: 'Old gauge at Nuwakot',
+        district: 'Nuwakot',
+        waterLevel: 4.2,
+        warningLevel: 3,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:00:00+05:45'
+      }
+    ]
+  }, now);
+
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].district, 'Nuwakot');
+  assert.equal(rows[0].status, 'danger');
+  assert.equal(rows[0].lat, 27.9);
+  assert.equal(rows[0].lon, 85.16);
+  assert.equal(rows[1].status, 'unknown');
+});
+
+test('BIPAD rainfall uses the hourly interval and observed time', () => {
+  const rows = normalizeBipadRainfallStations({
+    results: [{
+      title: 'Rain gauge at Ichchhakamana',
+      measuredOn: '2026-12-18T08:55:00+05:45',
+      averages: [
+        { interval: 1, value: '8.5' },
+        { interval: 24, value: '20.0' }
+      ]
+    }]
+  }, now);
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].district, 'Chitwan');
+  assert.equal(rows[0].value, 8.5);
+  assert.equal(rows[0].current, true);
+  assert.equal(rows[0].unit, 'mm / 1h');
+});
+
+test('BIPAD alerts require verification, flood relevance, priority-area match, and freshness', () => {
+  const alerts = normalizeBipadAlerts({
+    results: [
+      {
+        id: 1,
+        title: 'Flood warning for Bidur',
+        referenceType: 'river',
+        district: 'Nuwakot',
+        verified: true,
+        startedOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 2,
+        title: 'Flood warning in Rasuwa',
+        referenceType: 'river',
+        district: 'Rasuwa',
+        verified: false,
+        startedOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 3,
+        title: 'Earthquake update for Nuwakot',
+        referenceType: 'earthquake',
+        district: 'Nuwakot',
+        verified: true,
+        startedOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 4,
+        title: 'Old flood warning for Rasuwa',
+        referenceType: 'river',
+        district: 'Rasuwa',
+        verified: true,
+        startedOn: '2026-12-17T08:55:00+05:45'
+      }
+    ]
+  }, now);
+
+  assert.equal(alerts.length, 1);
+  assert.equal(alerts[0].id, '1');
+  assert.equal(alerts[0].district, 'Nuwakot');
 });

@@ -6,9 +6,11 @@ A bilingual (English and Nepali) flood-preparedness website prototype for Nepal.
 
 The map uses Leaflet and OpenStreetMap tiles and now focuses on the seven community-priority districts and locations supplied for this prototype: Rasuwa (Rasuwagadhi, Timure and Syafrubesi), Nuwakot (Bidur, Belkotgadhi and Trishuli settlements), Dhading (Galchhi, Gajuri and Benighat-Rorang), Gorkha (Gandaki and Shahid Lakhan), Chitwan (Ichchhakamana and downstream settlements), Tanahun (Devghat and Aanbukhaireni), and East Nawalparasi (downstream Narayani settlements).
 
-The map pins for these places are approximate visual references, not official flood boundaries, verified hazard classifications, or DHM gauge readings. Broad river corridors and administrative areas use reference points only. The site does not label these places as currently flooded. River lines are map features, not live readings. River and rainfall station data outside these seven priority districts is filtered out; inside them, DHM stations are shown separately using the station's reported status and can be filtered by district or river.
+The map pins for these places are approximate visual references, not official flood boundaries, verified hazard classifications, or gauge readings. Broad river corridors and administrative areas use reference points only. The site does not label these places as currently flooded. River lines are map features, not live readings. Station data outside these seven priority districts is filtered out; DHM and BIPAD stations are shown separately and can be filtered by district or river.
 
 The backend adapter targets DHM's River Watch filter endpoint (`www.dhm.gov.np/frontend_dhm/site/getRiverWatchFilter`) and rainfall filter endpoint (`www.dhm.gov.np/frontend_dhm/hydrology/getRainfallFilter`). These URLs and the river request parameters are based on the published DHM site integration pattern, but **the official hosts could not be reached from this development environment to verify the current responses**. Treat the connector as unverified until it has been run and checked in Codespaces against the live DHM sources.
+
+The site also queries BIPAD's public river (`/api/v1/river/`), rainfall (`/api/v1/rain/`) and alert (`/api/v1/alert/`) APIs through separate same-origin proxy routes. BIPAD readings appear in their own panel and are never merged with DHM. River levels need a fresh timestamp and published warning/danger thresholds to receive a status. Rainfall uses the API's 1-hour average. Alerts are included only when BIPAD marks them verified, they are flood/river-related, recent (24 hours), and match a named priority location. The public BIPAD host also could not be reached from this development environment, so endpoint parameters and response-field mappings must be confirmed from the deployed host before relying on any displayed data.
 
 River markers are classified only when an observation has a timestamp within 30 minutes and the DHM response contains valid warning and danger thresholds. Statuses mean:
 
@@ -22,7 +24,7 @@ The 30-minute display cutoff is a conservative software default, not an official
 
 ## Current status
 
-This is an early prototype, **not an operational warning service**. A server-side DHM connector is implemented, but the official hosts could not be reached from this development environment, so live readings and data freshness have not yet been verified. If either source is unavailable or its response is unexpected, the site displays no current status. It does not infer a safe area from missing data or below-threshold gauge readings. Confirm warnings with DHM and local authorities.
+This is an early prototype, **not an operational warning service**. Server-side DHM and BIPAD connectors are implemented, but the official hosts could not be reached from this development environment, so live readings and data freshness have not yet been verified. Each source fails independently; unverified, unmatched, missing or stale data is not displayed as a current status. The site does not infer a safe area from missing data or below-threshold gauge readings. Confirm warnings with DHM, BIPAD and local authorities.
 
 ## Run locally / in Codespaces
 
@@ -32,7 +34,7 @@ Use Node.js 18 or newer; no npm dependencies are required:
 node server.js
 ```
 
-In Codespaces, forward port `8000` and open the forwarded site. The same-origin backend requests DHM data, avoiding browser CORS restrictions. If either official source is unreachable or returns an unrecognized response, the site shows no current status instead of guessed data. Opening `index.html` through a static server will not provide the `/api/river-stations` or `/api/rainfall-stations` routes.
+In Codespaces, forward port `8000` and open the forwarded site. The same-origin backend requests DHM and BIPAD data, avoiding browser CORS restrictions. If an official source is unreachable or returns an unrecognized response, that source shows no current status instead of guessed data. Opening `index.html` through a static server will not provide the monitoring API routes.
 
 The page checks the feeds every two minutes while visible; **this is polling, not a guaranteed real-time emergency alert service**. A public deployment needs a persistent, monitored backend, feed-health monitoring, official review, coverage validation and an independently tested alert/notification process.
 
@@ -40,7 +42,7 @@ The hydrology observation API may require credentials; this project does not cal
 
 ## Deploy to Render
 
-The `render.yaml` Blueprint config creates a free Node web service that runs `node server.js`. To deploy, sign in to Render, create a new Blueprint from this GitHub repository, review the service, and approve creation. Render will provide the public URL; later pushes to `main` can redeploy the service. Free services may spin down while idle, so this setup is for a prototype and must not be relied on for emergency alerts. DHM live feed responses also still need verification.
+The `render.yaml` Blueprint config creates a free Node web service that runs `node server.js`. To deploy, sign in to Render, create a new Blueprint from this GitHub repository, review the service, and approve creation. Render will provide the public URL; later pushes to `main` can redeploy the service. Free services may spin down while idle, so this setup is for a prototype and must not be relied on for emergency alerts. DHM and BIPAD live feed responses still need verification.
 
 The GitHub Actions workflow `.github/workflows/deploy.yml` creates a `production` deployment record and triggers Render. After creating the Render service, copy its deploy hook into the repository Actions secret `RENDER_DEPLOY_HOOK`; optionally set the Actions variable `SITE_URL` to the Render URL. Then run **Actions → Deploy Sajag Nepal → Run workflow**. The workflow is manual until the Render hook is configured.
 
@@ -50,7 +52,7 @@ The GitHub Actions workflow `.github/workflows/deploy.yml` creates a `production
 - `styles.css` — responsive visual design
 - `app.js` — language switch, map markers, monitoring status and freshness handling
 - `config.js` — same-origin monitoring API paths and polling interval
-- `server.js` — static server and fixed-host DHM proxy with strict parsing
-- `server.test.js` — offline tests for threshold, stale and incomplete station data
+- `server.js` — static server and fixed-host DHM/BIPAD proxies with strict parsing
+- `server.test.js` — offline tests for DHM/BIPAD thresholds, timestamps, priority-area matching and verified alerts
 - `render.yaml` — Render Blueprint for the free prototype web service
 - `.github/workflows/deploy.yml` — manually triggered Render deployment recorded in GitHub

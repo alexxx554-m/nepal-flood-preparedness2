@@ -2,6 +2,9 @@
   const config = window.SAJAG_CONFIG || {};
   const riverApiUrl = typeof config.riverApiUrl === 'string' ? config.riverApiUrl : '/api/river-stations';
   const rainfallApiUrl = typeof config.rainfallApiUrl === 'string' ? config.rainfallApiUrl : '/api/rainfall-stations';
+  const bipadRiverApiUrl = typeof config.bipadRiverApiUrl === 'string' ? config.bipadRiverApiUrl : '/api/bipad/river';
+  const bipadRainfallApiUrl = typeof config.bipadRainfallApiUrl === 'string' ? config.bipadRainfallApiUrl : '/api/bipad/rain';
+  const bipadAlertsApiUrl = typeof config.bipadAlertsApiUrl === 'string' ? config.bipadAlertsApiUrl : '/api/bipad/alerts';
   const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 30000) : 120000;
   const staleAfterMs = Number.isFinite(config.staleAfterMs) ? Math.max(config.staleAfterMs, 60000) : 30 * 60 * 1000;
   const strings = {
@@ -26,6 +29,7 @@
     legendWarning: 'At or above DHM warning level',
     legendBelow: 'Below warning level',
     legendUnknown: 'No current verified reading',
+    legendBipad: 'BIPAD gauges (separate source)',
     mapCaveat: 'River lines are map features, not live readings. Status applies only to DHM monitoring stations with fresh data and published thresholds. “Below warning level” is not a guarantee of safety in the surrounding area.',
     mapWaiting: 'Waiting for official DHM river data…',
     prototypeConnected: 'Prototype — DHM station data connected. Not an emergency service.',
@@ -97,6 +101,7 @@
     legendWarning: 'DHM को चेतावनी तह पुगेको वा नाघेको',
     legendBelow: 'चेतावनी तहभन्दा तल',
     legendUnknown: 'हालको पुष्टि भएको मापन छैन',
+    legendBipad: 'BIPAD मापन केन्द्र (अलग स्रोत)',
     mapCaveat: 'नदीका रेखाहरू नक्साका विवरण हुन्, प्रत्यक्ष मापन होइनन्। स्थिति ताजा तथ्याङ्क र प्रकाशित सीमा भएका DHM मापन केन्द्रमा मात्र लागू हुन्छ। “चेतावनी तहभन्दा तल” हुनु आसपासको क्षेत्र सुरक्षित छ भन्ने ग्यारेन्टी होइन।',
     mapWaiting: 'आधिकारिक DHM नदी तथ्याङ्कको प्रतीक्षामा…',
     prototypeConnected: 'प्रोटोटाइप — DHM केन्द्रको तथ्याङ्क जोडिएको छ। यो आपत्कालीन सेवा होइन।',
@@ -154,6 +159,44 @@
     weatherNote: 'समय पुष्टि भएको हालको मापन मात्र देखाइन्छ। तथ्याङ्क नहुनु भनेको पानी नपरेको होइन।',
     chooseDistrict: 'सबै क्षेत्र'
   });
+  Object.assign(strings.en, {
+    bipadTitle: 'BIPAD Portal monitoring',
+    bipadIndependent: 'Independent feed — shown separately from DHM',
+    bipadSummary: '{available} of 3 BIPAD feeds received',
+    bipadRiverTitle: 'BIPAD river readings',
+    bipadRainTitle: 'BIPAD rainfall readings',
+    bipadAlertTitle: 'Recent verified flood-related alerts',
+    bipadUnavailable: 'BIPAD data is unavailable or could not be verified.',
+    bipadRiverEmpty: 'No matching priority-area river readings were returned.',
+    bipadRainEmpty: 'No fresh, timestamped priority-area rainfall readings were returned.',
+    bipadAlertsEmpty: 'No recent verified flood-related alerts matched the priority locations. This is not a safety report.',
+    bipadAlertUnavailable: 'BIPAD alerts are unavailable. Check the official portal directly.',
+    bipadNoThreshold: 'No threshold status can be calculated from this reading.',
+    bipadFreshness: 'Only readings no older than 30 minutes are classified.',
+    bipadAlertSource: 'Verified BIPAD alert',
+    bipadRiverSource: 'BIPAD River API',
+    bipadRainSource: 'BIPAD Rain API',
+    viewBipad: 'Open BIPAD Portal'
+  });
+  Object.assign(strings.ne, {
+    bipadTitle: 'BIPAD पोर्टल निगरानी',
+    bipadIndependent: 'स्वतन्त्र स्रोत — DHM भन्दा अलग देखाइएको',
+    bipadSummary: '३ मध्ये {available} BIPAD स्रोतबाट तथ्याङ्क प्राप्त',
+    bipadRiverTitle: 'BIPAD नदी मापन',
+    bipadRainTitle: 'BIPAD वर्षा मापन',
+    bipadAlertTitle: 'हालसालैका पुष्टि भएका बाढीसम्बन्धी सूचना',
+    bipadUnavailable: 'BIPAD तथ्याङ्क उपलब्ध छैन वा पुष्टि गर्न सकिएन।',
+    bipadRiverEmpty: 'प्राथमिकता क्षेत्रमा मिल्ने नदी मापन प्राप्त भएन।',
+    bipadRainEmpty: 'समय पुष्टि भएको ताजा प्राथमिकता क्षेत्रको वर्षा मापन प्राप्त भएन।',
+    bipadAlertsEmpty: 'प्राथमिकता स्थानसँग मिल्ने हालसालैको पुष्टि भएको बाढी सूचना छैन। यसले क्षेत्र सुरक्षित छ भन्ने जनाउँदैन।',
+    bipadAlertUnavailable: 'BIPAD सूचना उपलब्ध छैन। आधिकारिक पोर्टलमा प्रत्यक्ष जाँच गर्नुहोस्।',
+    bipadNoThreshold: 'यो मापनबाट चेतावनी तह गणना गर्न सकिएन।',
+    bipadFreshness: '३० मिनेटभन्दा पुरानो नभएका मापनलाई मात्र वर्गीकरण गरिन्छ।',
+    bipadAlertSource: 'BIPAD बाट पुष्टि भएको सूचना',
+    bipadRiverSource: 'BIPAD नदी API',
+    bipadRainSource: 'BIPAD वर्षा API',
+    viewBipad: 'BIPAD पोर्टल खोल्नुहोस्'
+  });
   const districtsNe = {
     Chitwan: 'चितवन', Nuwakot: 'नुवाकोट', Rasuwa: 'रसुवा', Dhading: 'धादिङ',
     Gorkha: 'गोरखा', Tanahun: 'तनहुँ', 'East Nawalparasi': 'पूर्वी नवलपरासी',
@@ -179,11 +222,15 @@
   let language = 'en';
   let latestRiverData = null;
   let latestRainfallData = null;
+  let latestBipadRiverData = null;
+  let latestBipadRainfallData = null;
+  let latestBipadAlertsData = null;
   let requestInFlight = false;
   let districtMap = null;
   const priorityMarkers = [];
   let priorityLayer = null;
   let riverStationLayer = null;
+  let bipadRiverLayer = null;
   const $ = (selector) => document.querySelector(selector);
 
   function applyLanguage(next) {
@@ -249,6 +296,7 @@
       }).addTo(districtMap);
       priorityLayer = window.L.layerGroup().addTo(districtMap);
       riverStationLayer = window.L.layerGroup().addTo(districtMap);
+      bipadRiverLayer = window.L.layerGroup().addTo(districtMap);
       for (const location of priorityLocations) {
         const districtLabel = language === 'ne' ? districtsNe[location.district] : location.district;
         const name = language === 'ne' ? location.nameNe : location.name;
@@ -398,8 +446,9 @@
   }
 
   function renderRiverMap() {
-    if (!districtMap || !riverStationLayer || !priorityLayer) return;
+    if (!districtMap || !riverStationLayer || !bipadRiverLayer || !priorityLayer) return;
     riverStationLayer.clearLayers();
+    bipadRiverLayer.clearLayers();
     const selection = $('#district').value;
     const selectedPriorityLocations = priorityLocations.filter((location) =>
       !selection || (!selection.startsWith('river:') && location.district === canonicalDistrict(selection))
@@ -408,33 +457,69 @@
     for (const { marker, location } of priorityMarkers) {
       if (selectedPriorityLocations.includes(location)) marker.addTo(priorityLayer);
     }
-    const hasData = Boolean(latestRiverData);
-    if (hasData) {
-      const stations = selectedStations(priorityDistrictStations(latestRiverData.stations));
-      for (const station of stations) {
-        const marker = window.L.circleMarker([station.lat, station.lon], {
-          radius: currentRiverStatus(station) === 'danger' || currentRiverStatus(station) === 'warning' ? 8 : 6,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: markerColor(currentRiverStatus(station)),
-          fillOpacity: 1
-        }).addTo(riverStationLayer);
-        const tooltip = document.createElement('span');
-        tooltip.textContent = station.name;
-        marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
-        marker.bindPopup(createStationPopup(station));
+    const dhmStations = latestRiverData
+      ? selectedStations(priorityDistrictStations(latestRiverData.stations))
+      : [];
+    const bipadStations = latestBipadRiverData
+      ? selectedStations(latestBipadRiverData.stations).filter((station) =>
+        Number.isFinite(station.lat) && Number.isFinite(station.lon)
+      )
+      : [];
+    for (const station of dhmStations) {
+      const marker = window.L.circleMarker([station.lat, station.lon], {
+        radius: currentRiverStatus(station) === 'danger' || currentRiverStatus(station) === 'warning' ? 8 : 6,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: markerColor(currentRiverStatus(station)),
+        fillOpacity: 1
+      }).addTo(riverStationLayer);
+      const tooltip = document.createElement('span');
+      tooltip.textContent = station.name;
+      marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
+      marker.bindPopup(createStationPopup(station));
+    }
+    for (const station of bipadStations) {
+      const marker = window.L.circleMarker([station.lat, station.lon], {
+        radius: currentRiverStatus(station) === 'danger' || currentRiverStatus(station) === 'warning' ? 8 : 6,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#7353a6',
+        fillOpacity: 1
+      }).addTo(bipadRiverLayer);
+      const tooltip = document.createElement('span');
+      tooltip.textContent = station.name;
+      marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
+      const content = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = station.name;
+      const source = document.createElement('p');
+      source.textContent = strings[language].bipadRiverSource;
+      const status = document.createElement('p');
+      const statusKey = station.status === 'warning' ? 'activeWarning' : station.status === 'below-warning' ? 'belowWarning' : station.status;
+      status.textContent = strings[language][statusKey] || strings[language].unknown;
+      const area = document.createElement('p');
+      area.textContent = station.district;
+      content.append(title, source, status, area);
+      if (station.level !== null) {
+        const level = document.createElement('p');
+        level.textContent = `${strings[language].gaugeValue}: ${station.level}`;
+        content.append(level);
       }
-      if (stations.length) {
-        const stationBounds = window.L.latLngBounds(stations.map((station) => [station.lat, station.lon]));
-        if (selectedPriorityLocations.length) {
-          stationBounds.extend(selectedPriorityLocations.map((location) => location.coordinates));
-        }
-        districtMap.fitBounds(stationBounds, { padding: [24, 24], maxZoom: 9, animate: false });
-      } else {
-        const view = selectedMapView();
-        if (view.bounds) districtMap.fitBounds(view.bounds, { padding: [24, 24], maxZoom: 8, animate: false });
-        else districtMap.setView(view.coordinates, view.zoom, { animate: false });
+      if (station.observedAt) {
+        const observed = document.createElement('p');
+        observed.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
+        content.append(observed);
       }
+      marker.bindPopup(content);
+    }
+    const stationCoordinates = [
+      ...dhmStations.map((station) => [station.lat, station.lon]),
+      ...bipadStations.map((station) => [station.lat, station.lon]),
+      ...selectedPriorityLocations.map((location) => location.coordinates)
+    ];
+    if (stationCoordinates.length) {
+      const bounds = window.L.latLngBounds(stationCoordinates);
+      districtMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 9, animate: false });
     } else {
       const view = selectedMapView();
       if (view.bounds) districtMap.fitBounds(view.bounds, { padding: [24, 24], maxZoom: 8, animate: false });
@@ -444,7 +529,7 @@
     $('#open-map-link').href = `https://www.openstreetmap.org/#map=${districtMap.getZoom()}/${center.lat}/${center.lng}`;
   }
 
-  function createStationCard(station) {
+  function createStationCard(station, sourceLabel = 'DHM River Watch') {
     const card = document.createElement('article');
     card.className = 'alert-card';
     const level = document.createElement('span');
@@ -460,7 +545,7 @@
     details.textContent = `${strings[language].gaugeValue}: ${value}${station.warningLevel === null ? '' : ` · ${strings[language].warningThreshold}: ${station.warningLevel}`}${station.dangerLevel === null ? '' : ` · ${strings[language].dangerThreshold}: ${station.dangerLevel}`}`;
     const source = document.createElement('span');
     source.className = 'alert-source';
-    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: DHM River Watch`;
+    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: ${sourceLabel}`;
     copy.append(title, details, source);
     const time = document.createElement('time');
     time.className = 'alert-time';
@@ -504,6 +589,92 @@
     });
   }
 
+  function renderBipadMonitoring() {
+    const successCount = [latestBipadRiverData, latestBipadRainfallData, latestBipadAlertsData]
+      .filter(Boolean).length;
+    const formattedCount = language === 'ne'
+      ? String(successCount).replace(/\d/g, (digit) => '०१२३४५६७८९'[Number(digit)])
+      : new Intl.NumberFormat('en-NP').format(successCount);
+    $('#bipad-state').textContent = strings[language].bipadSummary.replace('{available}', formattedCount);
+
+    const riverList = $('#bipad-river-list');
+    riverList.replaceChildren();
+    const riverStations = latestBipadRiverData
+      ? selectedStations(latestBipadRiverData.stations)
+      : [];
+    if (!latestBipadRiverData) {
+      $('#bipad-river-state').textContent = strings[language].bipadUnavailable;
+    } else if (!riverStations.length) {
+      $('#bipad-river-state').textContent = strings[language].bipadRiverEmpty;
+    } else {
+      $('#bipad-river-state').textContent = `${strings[language].bipadRiverSource} · ${strings[language].issued}: ${displayTime(latestBipadRiverData.generatedAt)} · ${strings[language].bipadFreshness}`;
+      riverStations.slice(0, 25).forEach((station) => {
+        riverList.append(createStationCard(station, strings[language].bipadRiverSource));
+      });
+    }
+
+    const rainfallList = $('#bipad-rainfall-list');
+    rainfallList.replaceChildren();
+    const rainStations = latestBipadRainfallData
+      ? selectedStations(latestBipadRainfallData.stations).filter((station) => {
+        const age = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
+        return station.current && age >= 0 && age <= staleAfterMs && station.value !== null;
+      })
+      : [];
+    if (!latestBipadRainfallData) {
+      $('#bipad-rain-state').textContent = strings[language].bipadUnavailable;
+    } else if (!rainStations.length) {
+      $('#bipad-rain-state').textContent = strings[language].bipadRainEmpty;
+    } else {
+      $('#bipad-rain-state').textContent = `${strings[language].bipadRainSource} · ${strings[language].issued}: ${displayTime(latestBipadRainfallData.generatedAt)}`;
+      rainStations.slice(0, 25).forEach((station) => {
+        const item = document.createElement('li');
+        const name = document.createElement('strong');
+        name.textContent = `${station.name} · ${station.district}`;
+        const value = document.createElement('span');
+        value.textContent = `${station.value} ${station.unit}`;
+        const time = document.createElement('time');
+        time.dateTime = station.observedAt;
+        time.textContent = displayTime(station.observedAt);
+        item.append(name, value, time);
+        rainfallList.append(item);
+      });
+    }
+
+    const alertList = $('#bipad-alert-list');
+    alertList.replaceChildren();
+    const alerts = latestBipadAlertsData
+      ? selectedStations(latestBipadAlertsData.alerts)
+      : [];
+    if (!latestBipadAlertsData) {
+      $('#bipad-alert-state').textContent = strings[language].bipadAlertUnavailable;
+    } else if (!alerts.length) {
+      $('#bipad-alert-state').textContent = strings[language].bipadAlertsEmpty;
+    } else {
+      $('#bipad-alert-state').textContent = `${strings[language].bipadAlertSource} · ${strings[language].issued}: ${displayTime(latestBipadAlertsData.generatedAt)}`;
+      alerts.slice(0, 20).forEach((alert) => {
+        const card = document.createElement('article');
+        card.className = 'alert-card';
+        const badge = document.createElement('span');
+        badge.className = 'alert-level bipad-verified';
+        badge.textContent = strings[language].bipadAlertSource;
+        const copy = document.createElement('div');
+        copy.className = 'alert-copy';
+        const title = document.createElement('h3');
+        title.textContent = alert.title;
+        const description = document.createElement('p');
+        description.textContent = `${alert.district} · ${alert.description || alert.type}`;
+        copy.append(title, description);
+        const time = document.createElement('time');
+        time.className = 'alert-time';
+        time.dateTime = alert.observedAt;
+        time.textContent = `${strings[language].issued}: ${displayTime(alert.observedAt)}`;
+        card.append(badge, copy, time);
+        alertList.append(card);
+      });
+    }
+  }
+
   function renderPriorityLocations() {
     const list = $('#priority-locations-list');
     list.replaceChildren();
@@ -522,6 +693,7 @@
 
   function renderMonitoring() {
     renderPriorityLocations();
+    renderBipadMonitoring();
     const list = $('#alert-list');
     list.replaceChildren();
     const meta = $('#feed-meta');
@@ -590,6 +762,36 @@
         (station.value === null || Number.isFinite(station.value)) && typeof station.current === 'boolean');
   }
 
+  function validBipadRiverResponse(data) {
+    return data && typeof data.sourceUrl === 'string' &&
+      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/river/') &&
+      typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
+      data.stations.every((station) => station && typeof station.name === 'string' &&
+        typeof station.district === 'string' &&
+        (station.lat === null || Number.isFinite(station.lat)) &&
+        (station.lon === null || Number.isFinite(station.lon)) &&
+        ['danger', 'warning', 'below-warning', 'unknown'].includes(station.status) &&
+        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))));
+  }
+
+  function validBipadRainfallResponse(data) {
+    return data && typeof data.sourceUrl === 'string' &&
+      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/rain/') &&
+      typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
+      data.stations.every((station) => station && typeof station.name === 'string' &&
+        typeof station.district === 'string' &&
+        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))) &&
+        (station.value === null || Number.isFinite(station.value)) && typeof station.current === 'boolean');
+  }
+
+  function validBipadAlertsResponse(data) {
+    return data && typeof data.sourceUrl === 'string' &&
+      data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/alert/') &&
+      typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.alerts) &&
+      data.alerts.every((alert) => alert && typeof alert.title === 'string' &&
+        typeof alert.district === 'string' && Number.isFinite(Date.parse(alert.observedAt)));
+  }
+
   function updateBanner(connected) {
     const key = connected ? 'prototypeConnected' : 'prototypeBanner';
     const banner = $('.prototype-banner [data-i18n]');
@@ -610,9 +812,18 @@
     $('#refresh-copy').textContent = strings[language].checking;
     $('#rainfall-state span:last-child').textContent = strings[language].weatherBusy;
     try {
-      const [riverResult, rainfallResult] = await Promise.allSettled([
+      const [
+        riverResult,
+        rainfallResult,
+        bipadRiverResult,
+        bipadRainfallResult,
+        bipadAlertsResult
+      ] = await Promise.allSettled([
         fetchJson(riverApiUrl),
-        fetchJson(rainfallApiUrl)
+        fetchJson(rainfallApiUrl),
+        fetchJson(bipadRiverApiUrl),
+        fetchJson(bipadRainfallApiUrl),
+        fetchJson(bipadAlertsApiUrl)
       ]);
       if (riverResult.status === 'fulfilled' && validRiverResponse(riverResult.value)) {
         latestRiverData = riverResult.value;
@@ -627,6 +838,24 @@
         : null;
       if (!latestRainfallData && rainfallResult.status === 'rejected') {
         console.error('Unable to load DHM rainfall station data:', rainfallResult.reason);
+      }
+      latestBipadRiverData = bipadRiverResult.status === 'fulfilled' && validBipadRiverResponse(bipadRiverResult.value)
+        ? bipadRiverResult.value
+        : null;
+      latestBipadRainfallData = bipadRainfallResult.status === 'fulfilled' && validBipadRainfallResponse(bipadRainfallResult.value)
+        ? bipadRainfallResult.value
+        : null;
+      latestBipadAlertsData = bipadAlertsResult.status === 'fulfilled' && validBipadAlertsResponse(bipadAlertsResult.value)
+        ? bipadAlertsResult.value
+        : null;
+      if (!latestBipadRiverData) {
+        console.error('Unable to load verified BIPAD river readings:', bipadRiverResult.status === 'rejected' ? bipadRiverResult.reason : 'Invalid API response');
+      }
+      if (!latestBipadRainfallData) {
+        console.error('Unable to load verified BIPAD rainfall readings:', bipadRainfallResult.status === 'rejected' ? bipadRainfallResult.reason : 'Invalid API response');
+      }
+      if (!latestBipadAlertsData) {
+        console.error('Unable to load verified BIPAD alerts:', bipadAlertsResult.status === 'rejected' ? bipadAlertsResult.reason : 'Invalid API response');
       }
       renderMonitoring();
     } finally {
