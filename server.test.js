@@ -115,6 +115,48 @@ test('BIPAD river readings use their own timestamped levels and only match prior
   assert.equal(rows[1].status, 'unknown');
 });
 
+test('BIPAD-reported status fills missing thresholds only for fresh readings with a numeric level', () => {
+  const rows = normalizeBipadRiverStations({
+    results: [
+      {
+        id: 510,
+        title: 'Narayani at Devghat',
+        district: 'Tanahun',
+        waterLevel: 4.7,
+        warningLevel: 7.3,
+        dangerLevel: null,
+        waterLevelOn: '2026-12-18T08:55:00+05:45',
+        status: 'BELOW WARNING LEVEL'
+      },
+      {
+        id: 511,
+        title: 'Narayani at Devghat old',
+        district: 'Tanahun',
+        waterLevel: 4.7,
+        warningLevel: null,
+        dangerLevel: null,
+        waterLevelOn: '2026-12-18T08:00:00+05:45',
+        status: 'DANGER LEVEL'
+      },
+      {
+        id: 512,
+        title: 'Narayani at Devghat missing value',
+        district: 'Tanahun',
+        waterLevel: null,
+        warningLevel: null,
+        dangerLevel: null,
+        waterLevelOn: '2026-12-18T08:55:00+05:45',
+        status: 'DANGER LEVEL'
+      }
+    ]
+  }, now);
+
+  assert.equal(rows[0].status, 'below-warning');
+  assert.equal(rows[0].statusSource, 'BIPAD-reported');
+  assert.equal(rows[1].status, 'unknown');
+  assert.equal(rows[2].status, 'unknown');
+});
+
 test('BIPAD rainfall uses the hourly interval and observed time', () => {
   const rows = normalizeBipadRainfallStations({
     results: [{

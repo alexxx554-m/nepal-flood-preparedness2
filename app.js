@@ -176,6 +176,7 @@
     bipadAlertSource: 'Verified BIPAD alert',
     bipadRiverSource: 'BIPAD River API',
     bipadRainSource: 'BIPAD Rain API',
+    bipadStatusReported: 'Status reported by BIPAD',
     viewBipad: 'Open BIPAD Portal'
   });
   Object.assign(strings.ne, {
@@ -195,6 +196,7 @@
     bipadAlertSource: 'BIPAD बाट पुष्टि भएको सूचना',
     bipadRiverSource: 'BIPAD नदी API',
     bipadRainSource: 'BIPAD वर्षा API',
+    bipadStatusReported: 'BIPAD ले दिएको स्थिति',
     viewBipad: 'BIPAD पोर्टल खोल्नुहोस्'
   });
   const districtsNe = {
@@ -545,7 +547,10 @@
     details.textContent = `${strings[language].gaugeValue}: ${value}${station.warningLevel === null ? '' : ` · ${strings[language].warningThreshold}: ${station.warningLevel}`}${station.dangerLevel === null ? '' : ` · ${strings[language].dangerThreshold}: ${station.dangerLevel}`}`;
     const source = document.createElement('span');
     source.className = 'alert-source';
-    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: ${sourceLabel}`;
+    const statusSource = station.statusSource === 'BIPAD-reported'
+      ? ` · ${strings[language].bipadStatusReported}`
+      : '';
+    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: ${sourceLabel}${statusSource}`;
     copy.append(title, details, source);
     const time = document.createElement('time');
     time.className = 'alert-time';

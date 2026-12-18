@@ -93,6 +93,19 @@ function classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now) {
   return level >= dangerLevel ? 'danger' : level >= warningLevel ? 'warning' : 'below-warning';
 }
 
+function statusFromOfficialLabel(value) {
+  const status = textValue(value).toLocaleLowerCase().replace(/\s+/g, ' ');
+  if (['danger', 'danger level'].includes(status)) return 'danger';
+  if (['warning', 'warning level'].includes(status)) return 'warning';
+  if (['below warning', 'below warning level'].includes(status)) return 'below-warning';
+  return 'unknown';
+}
+
+function isFreshObservation(observedAt, now) {
+  const age = observedAt ? now - Date.parse(observedAt) : Infinity;
+  return age >= 0 && age <= MAX_OBSERVATION_AGE_MS;
+}
+
 function normalizeRiverStations(payload, now = Date.now()) {
   const rows = rowsFrom(payload);
   if (!rows.length) throw new Error('DHM river response contained no station list');
@@ -145,10 +158,17 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
     if (!district) return [];
     const { lat, lon } = coordinatesFrom(reading);
     const observedAt = dateOrNull(reading.waterLevelOn ?? reading.water_level_on);
-    const level = numberOrNull(reading.waterLevel ?? reading.water_level);
+    const rawLevel = numberOrNull(reading.waterLevel ?? reading.water_level);
+    const level = rawLevel !== null && rawLevel < -1000 ? null : rawLevel;
     const warningLevel = numberOrNull(reading.warningLevel ?? reading.warning_level);
     const dangerLevel = numberOrNull(reading.dangerLevel ?? reading.danger_level);
-    const status = classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now);
+    const calculatedStatus = classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now);
+    const statusFromBipad = statusFromOfficialLabel(reading.status);
+    const useBipadStatus = calculatedStatus === 'unknown' &&
+      level !== null &&
+      isFreshObservation(observedAt, now) &&
+      statusFromBipad !== 'unknown';
+    const status = useBipadStatus ? statusFromBipad : calculatedStatus;
     return [{
       id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
       name: textValue(reading.title ?? reading.name ?? reading.station) || 'Unnamed BIPAD gauge',
@@ -160,7 +180,8 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
       warningLevel,
       dangerLevel,
       observedAt,
-      status
+      status,
+      statusSource: useBipadStatus ? 'BIPAD-reported' : 'threshold-calculated'
     }];
   });
   if (!stations.length) throw new Error('BIPAD river readings could not be matched to the priority districts');
