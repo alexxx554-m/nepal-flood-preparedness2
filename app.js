@@ -315,6 +315,100 @@
     hospitalNote: 'यी अस्पतालका सम्पर्क नम्बर हुन्, सुनिश्चित आपत्कालीन हटलाइन होइनन्। आवश्यक परे सम्पर्क विवरण पुष्टि गर्नुहोस्।',
     hospitalReferences: 'विवरण पुष्टि गर्न सुझाइएका स्रोतहरू: स्वास्थ्य तथा जनसंख्या मन्त्रालय – निःशुल्क स्वास्थ्य ड्यासबोर्ड; कोशी प्रदेश – आधिकारिक अस्पताल निर्देशिका; बागमती प्रदेश – अस्पताल तथा स्वास्थ्य कार्यालय; HEOC – हब अस्पताल सम्पर्क निर्देशिका; United Mission Nepal – अस्पताल सम्पर्क।'
   });
+  Object.assign(strings.en, {
+    floodAlertEyebrow: 'LIVE FLOOD ALERTS',
+    floodAlertTitle: 'Flood Alerts & Notifications',
+    floodAlertIntro: 'Current risk alerts from fresh DHM and BIPAD readings, alongside verified reports. Updates run while this page is open.',
+    enableNotifications: 'Enable browser notifications',
+    notificationPermissionNeeded: 'Browser notifications are off. Enable them if you want alerts.',
+    notificationEnabled: 'Browser notifications are enabled.',
+    notificationDenied: 'Notifications are blocked in browser settings.',
+    notificationUnsupported: 'This browser does not support notifications.',
+    notificationSecureContext: 'Browser notifications require a secure (HTTPS) connection.',
+    notificationRequesting: 'Requesting notification permission…',
+    alertDataUnavailable: 'Current status unavailable',
+    alertWaiting: 'Waiting for current monitoring data…',
+    alertNormal: 'Normal',
+    alertWatch: 'Watch',
+    alertWarning: 'Warning',
+    alertDanger: 'Danger',
+    alertStatusUnavailable: 'Unavailable',
+    activeFloodAlerts: 'Active alerts',
+    recentFloodAlerts: 'Recent alerts',
+    noActiveFloodAlerts: 'No active alerts in current classified readings.',
+    noRecentFloodAlerts: 'No recent alerts.',
+    alertActiveSummary: '{count} active alert(s) from currently available feeds.',
+    alertNormalSummary: '{count} fresh readings are currently classified below warning levels. This does not confirm area safety.',
+    alertUnavailableSummary: 'No fresh, classified readings are available to assess flood risk.',
+    alertOfficialKind: 'Official source status/report',
+    alertGeneratedKind: 'Automatically generated risk alert',
+    alertRecentLabel: 'Recent · current status not confirmed',
+    alertLocation: 'District',
+    alertRiver: 'River',
+    alertReading: 'Latest reading',
+    alertClassification: 'Source classification',
+    alertThresholdRiskDescription: 'Automatically identified from a fresh reading meeting the source-published river threshold. This is not an official DHM bulletin.',
+    alertSourceReportedRiverStatus: 'Status reported by BIPAD. Check the linked source for the official context.',
+    alertRainfallRiskDescription: 'Potential flood-risk alert generated from a fresh source-reported rainfall warning classification; no rainfall threshold is invented by this site.',
+    alertOfficialBipadActiveReport: 'Verified BIPAD flood-related report marked active by its source; severity is not assigned here.',
+    alertOfficialBipadRecentReport: 'Recent verified BIPAD flood-related report; the source does not mark it active.',
+    alertDhmRiverSource: 'DHM River Watch',
+    alertDhmRainSource: 'DHM Rainfall Watch',
+    alertBipadRiverSource: 'BIPAD river observations',
+    alertBipadRainSource: 'BIPAD rainfall observations',
+    alertBipadAlertsSource: 'Verified BIPAD alerts',
+    alertCaveat: 'Rainfall risk is shown only when DHM or BIPAD provides an explicit warning classification. Missing, stale or unclassified readings do not create alerts. This is not an official emergency warning service.',
+    alertNotificationTitle: 'Sajag Nepal flood alert: {level}',
+    alertNotificationBody: '{name} · {district} · {reading} · {source}',
+    notificationRequestFailed: 'Notification permission could not be requested.'
+  });
+  Object.assign(strings.ne, {
+    floodAlertEyebrow: 'प्रत्यक्ष बाढी सूचना',
+    floodAlertTitle: 'बाढी सूचना तथा नोटिफिकेसन',
+    floodAlertIntro: 'ताजा DHM र BIPAD मापनबाट जोखिम सूचना र पुष्टि भएका प्रतिवेदन। यो पृष्ठ खुला रहँदा सूचना अपडेट हुन्छन्।',
+    enableNotifications: 'ब्राउजर नोटिफिकेसन खोल्नुहोस्',
+    notificationPermissionNeeded: 'ब्राउजर नोटिफिकेसन बन्द छन्। सूचना पाउन अनुमति दिनुहोस्।',
+    notificationEnabled: 'ब्राउजर नोटिफिकेसन चालु छन्।',
+    notificationDenied: 'ब्राउजर सेटिङमा नोटिफिकेसन रोकिएको छ।',
+    notificationUnsupported: 'यो ब्राउजरले नोटिफिकेसन समर्थन गर्दैन।',
+    notificationSecureContext: 'ब्राउजर नोटिफिकेसनका लागि सुरक्षित (HTTPS) जडान आवश्यक छ।',
+    notificationRequesting: 'नोटिफिकेसन अनुमतिको अनुरोध हुँदैछ…',
+    alertDataUnavailable: 'हालको स्थिति उपलब्ध छैन',
+    alertWaiting: 'हालको निगरानी तथ्याङ्कको प्रतीक्षामा…',
+    alertNormal: 'सामान्य',
+    alertWatch: 'निगरानी',
+    alertWarning: 'चेतावनी',
+    alertDanger: 'खतरा',
+    alertStatusUnavailable: 'उपलब्ध छैन',
+    activeFloodAlerts: 'सक्रिय सूचना',
+    recentFloodAlerts: 'हालसालैका सूचना',
+    noActiveFloodAlerts: 'हालका वर्गीकृत मापनमा सक्रिय सूचना छैन।',
+    noRecentFloodAlerts: 'हालसालैका सूचना छैनन्।',
+    alertActiveSummary: 'हाल उपलब्ध स्रोतबाट {count} सक्रिय सूचना।',
+    alertNormalSummary: '{count} ताजा मापन चेतावनी तहभन्दा तल वर्गीकृत छन्। यसले क्षेत्र सुरक्षित भएको पुष्टि गर्दैन।',
+    alertUnavailableSummary: 'बाढी जोखिम मूल्याङ्कन गर्न ताजा र वर्गीकृत मापन उपलब्ध छैन।',
+    alertOfficialKind: 'आधिकारिक स्रोतको स्थिति/प्रतिवेदन',
+    alertGeneratedKind: 'स्वचालित रूपमा सिर्जना गरिएको जोखिम सूचना',
+    alertRecentLabel: 'हालसालैको · हालको स्थिति पुष्टि भएको छैन',
+    alertLocation: 'जिल्ला',
+    alertRiver: 'नदी',
+    alertReading: 'पछिल्लो मापन',
+    alertClassification: 'स्रोतको वर्गीकरण',
+    alertThresholdRiskDescription: 'स्रोतले प्रकाशित गरेको नदीको सीमा पुगेको ताजा मापनबाट स्वचालित रूपमा पहिचान गरिएको हो। यो DHM को आधिकारिक बुलेटिन होइन।',
+    alertSourceReportedRiverStatus: 'BIPAD ले दिएको स्थिति। आधिकारिक सन्दर्भका लागि लिङ्क गरिएको स्रोत हेर्नुहोस्।',
+    alertRainfallRiskDescription: 'स्रोतले दिएको ताजा वर्षा चेतावनी वर्गीकरणबाट सिर्जना गरिएको सम्भावित बाढी जोखिम सूचना; यस साइटले वर्षाको सीमा आफैं बनाएको होइन।',
+    alertOfficialBipadActiveReport: 'स्रोतले सक्रिय भनेको पुष्टि भएको BIPAD बाढीसम्बन्धी प्रतिवेदन; यहाँ गम्भीरताको तह तोकिएको छैन।',
+    alertOfficialBipadRecentReport: 'हालसालैको पुष्टि भएको BIPAD बाढीसम्बन्धी प्रतिवेदन; स्रोतले सक्रिय भनेको छैन।',
+    alertDhmRiverSource: 'DHM नदी निगरानी',
+    alertDhmRainSource: 'DHM वर्षा निगरानी',
+    alertBipadRiverSource: 'BIPAD नदी मापन',
+    alertBipadRainSource: 'BIPAD वर्षा मापन',
+    alertBipadAlertsSource: 'पुष्टि भएका BIPAD सूचना',
+    alertCaveat: 'DHM वा BIPAD ले स्पष्ट चेतावनी वर्गीकरण दिएको अवस्थामा मात्र वर्षा जोखिम देखाइन्छ। हराएको, पुरानो वा वर्गीकरण नभएको मापनबाट सूचना बनाइँदैन। यो आधिकारिक आपत्कालीन चेतावनी सेवा होइन।',
+    alertNotificationTitle: 'सजग नेपाल बाढी सूचना: {level}',
+    alertNotificationBody: '{name} · {district} · {reading} · {source}',
+    notificationRequestFailed: 'नोटिफिकेसन अनुमति माग्न सकिएन।'
+  });
   const districtsNe = {
     Achham: 'अछाम', Arghakhanchi: 'अर्घाखाँची', Baglung: 'बागलुङ', Baitadi: 'बैतडी',
     Bajhang: 'बझाङ', Bajura: 'बाजुरा', Banke: 'बाँके', Bara: 'बारा',
@@ -389,6 +483,16 @@
   let emergencyContactsFailed = false;
   let hospitals = null;
   let hospitalsFailed = false;
+  const floodAlertHistory = new Map();
+  const knownActiveFloodAlerts = new Map();
+  let hasFloodAlertBaseline = false;
+  let floodAlertSnapshot = {
+    alerts: [],
+    activeAlerts: [],
+    checkedSources: {},
+    currentLevel: 'unavailable',
+    monitoredCount: 0
+  };
 
   function applyLanguage(next) {
     language = next;
@@ -1321,6 +1425,244 @@
     }
   }
 
+  function formatAlertCount(count) {
+    const formatted = new Intl.NumberFormat(language === 'ne' ? 'ne-NP' : 'en-NP').format(count);
+    return formatted;
+  }
+
+  function sourceNameForAlert(alert) {
+    const sourceKeys = {
+      dhmRiver: 'alertDhmRiverSource',
+      dhmRainfall: 'alertDhmRainSource',
+      bipadRiver: 'alertBipadRiverSource',
+      bipadRainfall: 'alertBipadRainSource',
+      bipadAlerts: 'alertBipadAlertsSource'
+    };
+    return strings[language][sourceKeys[alert.sourceKey]] || alert.source;
+  }
+
+  function createFloodAlertCard(alert, recent = false) {
+    const card = document.createElement('article');
+    card.className = `flood-alert-card${recent ? ' is-recent' : ''}`;
+
+    const badge = document.createElement('span');
+    badge.className = `alert-level flood-level-${alert.level}`;
+    badge.textContent = strings[language][`alert${alert.level[0].toUpperCase()}${alert.level.slice(1)}`];
+
+    const copy = document.createElement('div');
+    copy.className = 'flood-alert-copy';
+    const title = document.createElement('h4');
+    title.textContent = alert.name;
+    const location = document.createElement('p');
+    const district = canonicalDistrict(alert.district);
+    const districtName = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+    const locationParts = [`${strings[language].alertLocation}: ${districtName}`];
+    const riverName = language === 'ne' && riversNe[alert.river] ? riversNe[alert.river] : alert.river;
+    if (riverName) locationParts.push(`${strings[language].alertRiver}: ${riverName}`);
+    location.textContent = locationParts.join(' · ');
+    copy.append(title, location);
+
+    if (alert.reading !== null) {
+      const reading = document.createElement('p');
+      reading.className = 'flood-alert-reading';
+      reading.textContent = `${strings[language].alertReading}: ${alert.reading}${alert.unit ? ` ${alert.unit}` : ''}`;
+      copy.append(reading);
+    }
+
+    const description = document.createElement('p');
+    description.className = 'flood-alert-description';
+    description.textContent = strings[language][alert.description] || '';
+    copy.append(description);
+
+    const kind = document.createElement('span');
+    kind.className = 'flood-alert-kind';
+    kind.textContent = strings[language][alert.sourceKind === 'official' ? 'alertOfficialKind' : 'alertGeneratedKind'];
+    copy.append(kind);
+
+    const source = document.createElement('a');
+    source.className = 'flood-alert-source';
+    source.href = alert.sourceUrl;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = `${strings[language].source}: ${sourceNameForAlert(alert)}`;
+    copy.append(source);
+
+    if (recent) {
+      const recentLabel = document.createElement('span');
+      recentLabel.className = 'flood-alert-recent-label';
+      recentLabel.textContent = strings[language].alertRecentLabel;
+      copy.append(recentLabel);
+    }
+
+    const time = document.createElement('time');
+    time.className = 'alert-time';
+    time.dateTime = alert.observedAt;
+    time.textContent = `${strings[language].issued}: ${displayTime(alert.observedAt)}`;
+    card.append(badge, copy, time);
+    return card;
+  }
+
+  function updateNotificationControls() {
+    const button = $('#enable-notifications');
+    const status = $('#notification-status');
+    if (!('Notification' in window)) {
+      status.textContent = strings[language].notificationUnsupported;
+      button.disabled = true;
+    } else if (!window.isSecureContext) {
+      status.textContent = strings[language].notificationSecureContext;
+      button.disabled = true;
+    } else if (window.Notification.permission === 'granted') {
+      status.textContent = strings[language].notificationEnabled;
+      button.textContent = strings[language].notificationEnabled;
+      button.disabled = true;
+    } else if (window.Notification.permission === 'denied') {
+      status.textContent = strings[language].notificationDenied;
+      button.disabled = true;
+    } else {
+      status.textContent = strings[language].notificationPermissionNeeded;
+      button.textContent = strings[language].enableNotifications;
+      button.disabled = false;
+    }
+  }
+
+  async function requestNotificationPermission() {
+    if (!('Notification' in window) || !window.isSecureContext) {
+      updateNotificationControls();
+      return;
+    }
+    $('#notification-status').textContent = strings[language].notificationRequesting;
+    try {
+      await window.Notification.requestPermission();
+      updateNotificationControls();
+    } catch (error) {
+      console.error('Unable to request browser notification permission:', error);
+      $('#notification-status').textContent = strings[language].notificationRequestFailed;
+    }
+  }
+
+  function sendFloodAlertNotification(alert) {
+    if (!('Notification' in window) || window.Notification.permission !== 'granted' || !window.isSecureContext) return;
+    const level = strings[language][`alert${alert.level[0].toUpperCase()}${alert.level.slice(1)}`];
+    const district = canonicalDistrict(alert.district);
+    const districtName = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+    const reading = alert.reading === null
+      ? strings[language][alert.description]
+      : `${alert.reading}${alert.unit ? ` ${alert.unit}` : ''}`;
+    const title = strings[language].alertNotificationTitle.replace('{level}', level);
+    const body = strings[language].alertNotificationBody
+      .replace('{name}', alert.name)
+      .replace('{district}', districtName)
+      .replace('{reading}', reading)
+      .replace('{source}', sourceNameForAlert(alert));
+    try {
+      const notification = new window.Notification(title, {
+        body,
+        tag: `sajag-flood-${alert.id}`,
+        renotify: false
+      });
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
+      };
+    } catch (error) {
+      console.error('Unable to display browser flood notification:', error);
+    }
+  }
+
+  function updateFloodAlertState() {
+    const now = Date.now();
+    floodAlertSnapshot = window.SajagFloodAlerts.buildFloodAlerts({
+      dhmRiver: latestRiverData,
+      dhmRainfall: latestRainfallData,
+      bipadRiver: latestBipadRiverData,
+      bipadRainfall: latestBipadRainfallData,
+      bipadAlerts: latestBipadAlertsData
+    }, now);
+
+    const currentBySource = new Map();
+    floodAlertSnapshot.activeAlerts.forEach((alert) => {
+      if (!currentBySource.has(alert.sourceKey)) currentBySource.set(alert.sourceKey, new Set());
+      currentBySource.get(alert.sourceKey).add(alert.id);
+    });
+
+    if (hasFloodAlertBaseline) {
+      window.SajagFloodAlerts.findNewActiveAlerts(
+        floodAlertSnapshot.activeAlerts,
+        floodAlertSnapshot.checkedSources,
+        knownActiveFloodAlerts
+      ).forEach(sendFloodAlertNotification);
+    }
+    Object.entries(floodAlertSnapshot.checkedSources).forEach(([sourceKey, checked]) => {
+      if (checked) knownActiveFloodAlerts.set(sourceKey, currentBySource.get(sourceKey) || new Set());
+    });
+    if (Object.values(floodAlertSnapshot.checkedSources).some(Boolean)) hasFloodAlertBaseline = true;
+
+    floodAlertSnapshot.alerts.forEach((alert) => {
+      floodAlertHistory.set(alert.id, { ...alert, lastSeenAt: now });
+    });
+    const activeIds = new Set(floodAlertSnapshot.activeAlerts.map((alert) => alert.id));
+    floodAlertHistory.forEach((alert, id) => {
+      alert.active = activeIds.has(id);
+      if (!alert.active && now - alert.lastSeenAt > 24 * 60 * 60 * 1000) floodAlertHistory.delete(id);
+    });
+  }
+
+  function renderFloodAlerts() {
+    const activeList = $('#active-flood-alerts');
+    const recentList = $('#recent-flood-alerts');
+    if (!activeList || !recentList) return;
+    activeList.replaceChildren();
+    recentList.replaceChildren();
+
+    const now = Date.now();
+    const currentSnapshot = window.SajagFloodAlerts.buildFloodAlerts({
+      dhmRiver: latestRiverData,
+      dhmRainfall: latestRainfallData,
+      bipadRiver: latestBipadRiverData,
+      bipadRainfall: latestBipadRainfallData,
+      bipadAlerts: latestBipadAlertsData
+    }, now);
+    const level = $('#flood-overall-level');
+    const active = currentSnapshot.activeAlerts;
+    const activeIds = new Set(active.map((alert) => alert.id));
+    const recent = [...floodAlertHistory.values()]
+      .filter((alert) => !activeIds.has(alert.id) && now - alert.lastSeenAt <= 24 * 60 * 60 * 1000)
+      .sort((left, right) => Date.parse(right.observedAt) - Date.parse(left.observedAt))
+      .slice(0, 20);
+    const currentLevel = currentSnapshot.monitoredCount
+      ? currentSnapshot.currentLevel
+      : 'unavailable';
+    level.className = `flood-overall-level ${currentLevel}`;
+    level.textContent = strings[language][currentLevel === 'unavailable'
+      ? 'alertDataUnavailable'
+      : `alert${currentLevel[0].toUpperCase()}${currentLevel.slice(1)}`];
+
+    const summary = $('#flood-alert-summary');
+    summary.textContent = !currentSnapshot.monitoredCount
+      ? strings[language].alertUnavailableSummary
+      : active.length
+        ? strings[language].alertActiveSummary.replace('{count}', formatAlertCount(active.length))
+        : strings[language].alertNormalSummary.replace('{count}', formatAlertCount(currentSnapshot.monitoredCount));
+
+    if (active.length) active.forEach((alert) => activeList.append(createFloodAlertCard(alert)));
+    else {
+      const empty = document.createElement('p');
+      empty.className = 'no-active-alerts';
+      empty.textContent = currentSnapshot.monitoredCount
+        ? strings[language].noActiveFloodAlerts
+        : strings[language].alertUnavailableSummary;
+      activeList.append(empty);
+    }
+    if (recent.length) recent.forEach((alert) => recentList.append(createFloodAlertCard(alert, true)));
+    else {
+      const empty = document.createElement('p');
+      empty.className = 'no-active-alerts';
+      empty.textContent = strings[language].noRecentFloodAlerts;
+      recentList.append(empty);
+    }
+    updateNotificationControls();
+  }
+
   function renderPriorityLocations() {
     const list = $('#priority-locations-list');
     list.replaceChildren();
@@ -1338,6 +1680,7 @@
   }
 
   function renderMonitoring() {
+    renderFloodAlerts();
     renderPriorityLocations();
     renderBipadMonitoring();
     const list = $('#alert-list');
@@ -1463,7 +1806,10 @@
       data.stations.every((station) => station && typeof station.name === 'string' &&
         typeof station.district === 'string' &&
         (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))) &&
-        (station.value === null || Number.isFinite(station.value)) && typeof station.current === 'boolean');
+        (station.value === null || Number.isFinite(station.value)) &&
+        ['danger', 'warning', 'below-warning', 'unknown'].includes(station.status) &&
+        ['BIPAD-reported', 'unknown'].includes(station.statusSource) &&
+        typeof station.current === 'boolean');
   }
 
   function validBipadAlertsResponse(data) {
@@ -1541,6 +1887,7 @@
       if (!latestBipadAlertsData) {
         console.error('Unable to load verified BIPAD alerts:', bipadAlertsResult.status === 'rejected' ? bipadAlertsResult.reason : 'Invalid API response');
       }
+      updateFloodAlertState();
       renderMonitoring();
     } finally {
       requestInFlight = false;
@@ -1550,6 +1897,7 @@
 
   try { language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en'; } catch (error) { console.warn('Saved language preference could not be read.', error); }
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
+  $('#enable-notifications').addEventListener('click', requestNotificationPermission);
   $('#hospital-search').addEventListener('input', renderHospitals);
   $('#open-emergency-dialog').addEventListener('click', () => $('#emergency-dialog').showModal());
   $('#close-emergency-dialog').addEventListener('click', () => $('#emergency-dialog').close());

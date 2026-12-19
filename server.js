@@ -342,6 +342,16 @@ function normalizeBipadRainfallStations(payload, now = Date.now()) {
     const hourly = averages.find((average) => Number(average.interval) === 1);
     const value = numberOrNull(hourly?.value ?? reading.value ?? reading.rainfall);
     const age = observedAt ? now - Date.parse(observedAt) : Infinity;
+    const rawStatus = textValue(reading.status).toLocaleLowerCase().replace(/\s+/g, ' ');
+    const hasDanger = hourly?.status?.danger === true;
+    const hasWarning = hourly?.status?.warning === true;
+    const status = hasDanger || ['danger', 'danger level'].includes(rawStatus)
+      ? 'danger'
+      : hasWarning || ['warning', 'warning level'].includes(rawStatus)
+        ? 'warning'
+        : ['normal', 'normal level', 'below warning', 'below warning level'].includes(rawStatus)
+          ? 'below-warning'
+          : 'unknown';
     return [{
       id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
       name: textValue(reading.title ?? reading.stationName ?? reading.station_name ?? reading.station) || 'Unnamed BIPAD rain gauge',
@@ -351,6 +361,8 @@ function normalizeBipadRainfallStations(payload, now = Date.now()) {
       value,
       unit: 'mm / 1h',
       observedAt,
+      status,
+      statusSource: status === 'unknown' ? 'unknown' : 'BIPAD-reported',
       current: value !== null && observedAt !== null && age >= 0 && age <= MAX_OBSERVATION_AGE_MS
     }];
   });

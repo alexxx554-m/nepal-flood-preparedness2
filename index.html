@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="styles.css">
     <script src="config.js" defer></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="flood-alerts.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -153,6 +154,35 @@
           <a class="weather-link" href="https://dhm.gov.np/" target="_blank" rel="noopener noreferrer"><span data-i18n="visitDhm">Visit DHM website</span><span aria-hidden="true">↗</span></a>
           <p class="weather-note" data-i18n="weatherNote">Only timestamped, current observations are shown. No data does not mean no rain.</p>
         </aside>
+      </section>
+
+      <section class="flood-alert-section" aria-labelledby="flood-alert-title">
+        <div class="flood-alert-heading">
+          <div>
+            <p class="eyebrow" data-i18n="floodAlertEyebrow">LIVE FLOOD ALERTS</p>
+            <h2 id="flood-alert-title" data-i18n="floodAlertTitle">Flood Alerts &amp; Notifications</h2>
+            <p class="flood-alert-intro" data-i18n="floodAlertIntro">Current risk alerts from fresh DHM and BIPAD readings, alongside verified reports.</p>
+          </div>
+          <div class="notification-controls">
+            <p id="notification-status" class="notification-status" role="status" aria-live="polite" data-i18n="notificationPermissionNeeded">Browser notifications are off. Enable them if you want alerts.</p>
+            <button type="button" class="notification-button" id="enable-notifications" data-i18n="enableNotifications">Enable browser notifications</button>
+          </div>
+        </div>
+        <div class="flood-alert-overview">
+          <span id="flood-overall-level" class="flood-overall-level unavailable" data-i18n="alertDataUnavailable">Current status unavailable</span>
+          <p id="flood-alert-summary" role="status" aria-live="polite" data-i18n="alertWaiting">Waiting for current monitoring data…</p>
+        </div>
+        <div class="flood-alert-columns">
+          <section aria-labelledby="active-flood-alerts-title">
+            <h3 id="active-flood-alerts-title" data-i18n="activeFloodAlerts">Active alerts</h3>
+            <div class="flood-alert-list" id="active-flood-alerts"></div>
+          </section>
+          <section aria-labelledby="recent-flood-alerts-title">
+            <h3 id="recent-flood-alerts-title" data-i18n="recentFloodAlerts">Recent alerts</h3>
+            <div class="flood-alert-list" id="recent-flood-alerts"></div>
+          </section>
+        </div>
+        <p class="flood-alert-caveat" data-i18n="alertCaveat">Rainfall risk is shown only when DHM or BIPAD provides an explicit warning classification. Missing, stale or unclassified readings do not create alerts. This is not an official emergency warning service.</p>
       </section>
 
       <section class="monitor-card" aria-labelledby="monitor-title">

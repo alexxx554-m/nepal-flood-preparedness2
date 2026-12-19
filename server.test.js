@@ -10,6 +10,7 @@ const {
   normalizeRainfallStations,
   normalizeRiverStations
 } = require('./server');
+const { buildFloodAlerts, findNewActiveAlerts } = require('./flood-alerts');
 
 const now = Date.parse('2026-12-18T09:00:00+05:45');
 
@@ -435,6 +436,109 @@ test('BIPAD rainfall uses the hourly interval and observed time', () => {
   assert.equal(rows[0].value, 8.5);
   assert.equal(rows[0].current, true);
   assert.equal(rows[0].unit, 'mm / 1h');
+});
+
+test('BIPAD rainfall alert classification uses only the hourly source status', () => {
+  const rows = normalizeBipadRainfallStations({
+    results: [{
+      title: 'Rain gauge',
+      district: 'Chitwan',
+      measuredOn: '2026-12-18T08:55:00+05:45',
+      averages: [
+        { interval: 1, value: '8.5', status: { warning: true } },
+        { interval: 24, value: '20.0', status: { danger: true } }
+      ]
+    }]
+  }, now);
+
+  assert.equal(rows[0].status, 'warning');
+  assert.equal(rows[0].statusSource, 'BIPAD-reported');
+});
+
+test('flood alert builder uses only fresh source data and published river thresholds', () => {
+  const at = Date.parse('2026-12-19T10:00:00Z');
+  const fresh = new Date(at).toISOString();
+  const source = (stations) => ({ generatedAt: fresh, source: 'DHM test source', sourceUrl: 'https://dhm.gov.np/test', stations });
+  const snapshot = buildFloodAlerts({
+    dhmRiver: source([
+      { id: 'warn', name: 'Warning gauge', district: 'Nuwakot', level: 3.2, warningLevel: 3, dangerLevel: 4, observedAt: fresh },
+      { id: 'danger', name: 'Danger gauge', district: 'Rasuwa', level: 4.2, warningLevel: 3, dangerLevel: 4, observedAt: fresh },
+      { id: 'stale', name: 'Stale gauge', district: 'Nuwakot', level: 5, warningLevel: 3, dangerLevel: 4, observedAt: '2026-12-19T09:00:00Z' },
+      { id: 'unknown', name: 'Unknown gauge', district: 'Nuwakot', level: 5, warningLevel: null, dangerLevel: null, observedAt: fresh }
+    ]),
+    dhmRainfall: source([
+      { id: 'rain', name: 'Rain gauge', district: 'Chitwan', value: 12, unit: 'mm', status: 'warning', current: true, observedAt: fresh },
+      { id: 'unclassified', name: 'Unclassified rain gauge', district: 'Chitwan', value: 50, unit: 'mm', status: 'unknown', current: true, observedAt: fresh }
+    ]),
+    bipadRainfall: {
+      ...source([
+        { id: 'stale-feed-rain', name: 'Stale feed rain gauge', district: 'Chitwan', value: 80, unit: 'mm', status: 'danger', statusSource: 'BIPAD-reported', current: true, observedAt: fresh }
+      ]),
+      generatedAt: '2026-12-19T09:00:00Z'
+    }
+  }, at);
+
+  assert.deepEqual(snapshot.activeAlerts.map((alert) => alert.level), ['warning', 'danger', 'warning']);
+  assert.deepEqual(snapshot.activeAlerts.map((alert) => alert.sourceKind), ['generated', 'generated', 'generated']);
+  assert.equal(snapshot.monitoredCount, 3);
+  assert.equal(snapshot.currentLevel, 'danger');
+  assert.equal(snapshot.checkedSources.bipadRainfall, false);
+});
+
+test('flood alert builder distinguishes BIPAD-reported statuses and verified reports', () => {
+  const at = Date.parse('2026-12-19T10:00:00Z');
+  const fresh = new Date(at).toISOString();
+  const snapshot = buildFloodAlerts({
+    bipadRiver: {
+      generatedAt: fresh,
+      source: 'BIPAD river observations',
+      sourceUrl: 'https://bipadportal.gov.np/api/v1/river-stations/',
+      stations: [{
+        id: 'bipad-river',
+        name: 'BIPAD gauge',
+        district: 'Bardiya',
+        level: 5,
+        warningLevel: null,
+        dangerLevel: null,
+        status: 'danger',
+        statusSource: 'BIPAD-reported',
+        observedAt: fresh
+      }]
+    },
+    bipadAlerts: {
+      generatedAt: fresh,
+      source: 'Verified BIPAD alerts',
+      sourceUrl: 'https://bipadportal.gov.np/api/v1/alert/',
+      alerts: [{
+        id: 'report-1',
+        title: 'Verified flood report',
+        district: 'Bardiya',
+        observedAt: fresh,
+        active: true
+      }]
+    }
+  }, at);
+
+  assert.deepEqual(snapshot.activeAlerts.map((alert) => alert.sourceKind), ['official', 'official']);
+  assert.equal(snapshot.activeAlerts.find((alert) => alert.sourceKey === 'bipadAlerts').level, 'watch');
+  assert.equal(snapshot.currentLevel, 'danger');
+});
+
+test('flood notifications only trigger for newly active alerts from previously checked sources', () => {
+  const activeAlerts = [
+    { id: 'dhmRiver:gauge:warning', sourceKey: 'dhmRiver' },
+    { id: 'dhmRiver:gauge:danger', sourceKey: 'dhmRiver' },
+    { id: 'bipadAlerts:new-report:watch', sourceKey: 'bipadAlerts' }
+  ];
+  const checkedSources = { dhmRiver: true, bipadAlerts: false };
+  const knownActive = new Map([
+    ['dhmRiver', new Set(['dhmRiver:gauge:warning'])]
+  ]);
+
+  assert.deepEqual(
+    findNewActiveAlerts(activeAlerts, checkedSources, knownActive).map((alert) => alert.id),
+    ['dhmRiver:gauge:danger']
+  );
 });
 
 test('BIPAD latest rain-station readings map using GeoJSON location and interval averages', () => {
