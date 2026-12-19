@@ -14,3 +14,23 @@ body.lang-ne{font-family:'Noto Sans Devanagari','DM Sans',sans-serif}.lang-ne .i
 @media(max-width:760px){.bipad-monitor-card{margin-top:12px}.bipad-monitor-card .monitor-topline{flex-direction:column}.bipad-independence{max-width:none}.bipad-monitor-body{padding:16px 17px 20px}.bipad-data-grid{grid-template-columns:1fr;gap:10px}}
 .legend-bipad{background:#7353a6;box-shadow:0 0 0 1px #7353a6}
 .alert-level.bipad-verified{color:#60468d;background:#f0ecf7}
+.map-district-search{display:grid;grid-template-columns:auto minmax(150px,1fr);align-items:center;gap:8px 12px;margin:0 0 12px}
+.map-district-search label{color:#40575b;font-size:11px;font-weight:700}
+.map-district-search input{width:100%;min-width:0;height:38px;border:1px solid #dfe6e1;border-radius:8px;background:#fbfcfa;padding:0 11px;color:var(--ink);font:500 12px 'DM Sans','Noto Sans Devanagari',sans-serif}
+.map-district-search input:focus{outline:3px solid #8cc9b3;outline-offset:2px}
+.legend-boundary{width:18px;height:12px;border:1px solid #738a87;border-radius:2px;background:#f7faf6}
+.legend-shape{width:11px;height:11px;border:2px solid #fff;background:#74858a;box-shadow:0 0 0 1px #74858a}
+.legend-river-station{border-radius:50%;background:#347c91;box-shadow:0 0 0 1px #347c91}
+.legend-rain-station{border-radius:2px;background:#347c91;box-shadow:0 0 0 1px #347c91}
+.legend-bipad-station{width:9px;height:9px;margin:1px;background:#7353a6;box-shadow:0 0 0 1px #7353a6;transform:rotate(45deg)}
+.station-div-icon{border:0;background:transparent}
+.station-symbol{display:block;width:13px;height:13px;border:2px solid #fff;background:#74858a;box-shadow:0 1px 5px #172c3566}
+.station-symbol-rain{border-radius:2px}
+.station-symbol-bipad{width:11px;height:11px;margin:1px;transform:rotate(45deg)}
+.station-status-danger{background:#a63d35}
+.station-status-warning{background:#d58a27}
+.station-status-below-warning{background:#34829a}
+.station-status-unknown{background:#74858a}
+.map-card .leaflet-popup-content p{margin:5px 0}
+.lang-ne .map-district-search label{font-family:'Noto Sans Devanagari',sans-serif}
+@media(max-width:760px){.map-district-search{grid-template-columns:1fr;gap:5px}.map-district-search input{height:42px;font-size:16px}.map-card #district-map{height:340px}.map-card .leaflet-control-attribution{font-size:8px}.map-legend{gap:10px 12px}.legend-item{font-size:9px}}

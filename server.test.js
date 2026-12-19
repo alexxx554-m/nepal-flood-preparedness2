@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {
   normalizeBipadAlerts,
   normalizeBipadRainfallStations,
@@ -10,6 +12,17 @@ const {
 } = require('./server');
 
 const now = Date.parse('2026-12-18T09:00:00+05:45');
+
+test('bundled district boundary data covers all 77 named districts', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/nepal-districts.geojson'), 'utf8'));
+  assert.equal(data.type, 'FeatureCollection');
+  assert.equal(data.features.length, 77);
+  assert.equal(new Set(data.features.map((feature) => feature.properties.district)).size, 77);
+  assert.ok(data.features.every((feature) =>
+    typeof feature.properties.district === 'string' &&
+    ['Polygon', 'MultiPolygon'].includes(feature.geometry.type)
+  ));
+});
 
 function station(overrides = {}) {
   return {
@@ -109,6 +122,34 @@ test('DHM gauge catalogue rainfall observations use latest_observation', () => {
   assert.equal(rows[0].value, 12.5);
   assert.equal(rows[0].observedAt, '2026-12-18T03:10:00.000Z');
   assert.equal(rows[0].current, true);
+});
+
+test('rainfall markers use only explicit source classifications and preserve unknown status', () => {
+  const rows = normalizeRainfallStations({
+    rainfall_watch: [
+      {
+        id: 1, name: 'Danger gauge', latitude: 27.7, longitude: 85.3,
+        latest_observation: { value: 12.5, datetime: '2026-12-18T08:55:00+05:45' },
+        averages: [{ status: { danger: true } }]
+      },
+      {
+        id: 2, name: 'Warning gauge', latitude: 27.8, longitude: 85.4,
+        latest_observation: { value: 8, datetime: '2026-12-18T08:55:00+05:45' },
+        averages: [{ status: { warning: true } }]
+      },
+      {
+        id: 3, name: 'Unclassified gauge', latitude: 27.9, longitude: 85.5,
+        latest_observation: { value: 3, datetime: '2026-12-18T08:55:00+05:45' }
+      },
+      {
+        id: 4, name: 'No warning gauge', latitude: 28, longitude: 85.6,
+        latest_observation: { value: 3, datetime: '2026-12-18T08:55:00+05:45' },
+        status: 'No warning'
+      }
+    ]
+  }, now);
+
+  assert.deepEqual(rows.map((row) => row.status), ['danger', 'warning', 'unknown', 'unknown']);
 });
 
 test('BIPAD river readings use their own timestamped levels and only match priority areas', () => {

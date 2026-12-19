@@ -282,6 +282,17 @@ function normalizeRainfallStations(payload, now = Date.now()) {
       observation.value ?? station.value ?? station.rainfall ?? station.rainfall_mm
     );
     const unit = String(station.unit ?? station.units ?? 'mm');
+    const rawStatus = textValue(station.status).toLocaleLowerCase().replace(/\s+/g, ' ');
+    const averages = Array.isArray(station.averages) ? station.averages : [];
+    const hasDanger = averages.some((average) => average?.status?.danger === true);
+    const hasWarning = averages.some((average) => average?.status?.warning === true);
+    const status = hasDanger || ['danger', 'danger level'].includes(rawStatus)
+      ? 'danger'
+      : hasWarning || ['warning', 'warning level'].includes(rawStatus)
+        ? 'warning'
+        : ['normal', 'normal level', 'below warning', 'below warning level'].includes(rawStatus)
+          ? 'below-warning'
+          : 'unknown';
     return [{
       id: String(station.id ?? station.station_id ?? `${lat},${lon}`),
       name: String(station.name ?? station.station_name ?? 'Unnamed DHM station'),
@@ -292,6 +303,7 @@ function normalizeRainfallStations(payload, now = Date.now()) {
       value,
       unit,
       observedAt,
+      status,
       current: value !== null && observedAt !== null && age >= 0 && age <= MAX_OBSERVATION_AGE_MS
     }];
   });
@@ -487,6 +499,7 @@ function serveStatic(request, response, pathname) {
   }
   const types = {
     '.css': 'text/css; charset=utf-8',
+    '.geojson': 'application/geo+json; charset=utf-8',
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
     '.json': 'application/json; charset=utf-8'

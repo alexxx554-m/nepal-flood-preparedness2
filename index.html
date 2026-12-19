@@ -67,19 +67,28 @@
           <div class="map-card-header">
             <div>
               <p class="eyebrow" data-i18n="mapEyebrow">EXPLORE YOUR AREA</p>
-              <h2 id="map-title" data-i18n="mapTitle">Flood-affected locations & DHM gauges</h2>
+              <h2 id="map-title" data-i18n="mapTitle">Nepal flood monitoring map</h2>
             </div>
-            <span class="map-region" data-i18n="mapRegion">Central Nepal · 7 priority districts</span>
+            <span class="map-region" data-i18n="mapRegion">Nepal · 77 districts</span>
           </div>
-          <div id="district-map" role="application" aria-label="Map of Nepal with district reference points and rivers"></div>
+          <div class="map-district-search">
+            <label for="map-district-search" data-i18n="districtSearchLabel">Find a district</label>
+            <input id="map-district-search" type="search" list="district-search-options" autocomplete="off" placeholder="Type a district name">
+            <datalist id="district-search-options"></datalist>
+          </div>
+          <div id="district-map" role="application" aria-label="Map of Nepal showing district boundaries, rivers, river gauges and rainfall gauges"></div>
           <div id="map-error" class="map-error" hidden data-i18n="mapError">The map could not load. Check your connection or open the map in OpenStreetMap.</div>
           <div class="map-legend">
+            <span class="legend-item"><span class="legend-boundary" aria-hidden="true"></span><span data-i18n="legendDistricts">District boundaries</span></span>
+            <span class="legend-item"><span class="legend-river" aria-hidden="true"></span><span data-i18n="legendRivers">Major rivers (OpenStreetMap)</span></span>
+            <span class="legend-item"><span class="legend-shape legend-river-station" aria-hidden="true"></span><span data-i18n="legendRiverStations">DHM river gauges</span></span>
+            <span class="legend-item"><span class="legend-shape legend-rain-station" aria-hidden="true"></span><span data-i18n="legendRainStations">DHM rainfall gauges</span></span>
+            <span class="legend-item"><span class="legend-shape legend-bipad-station" aria-hidden="true"></span><span data-i18n="legendBipadStations">BIPAD river gauges</span></span>
             <span class="legend-item"><span class="legend-pin legend-priority" aria-hidden="true"></span><span data-i18n="priorityLegend">Flood-affected locations (approximate area references)</span></span>
-            <span class="legend-item"><span class="legend-pin legend-bipad" aria-hidden="true"></span><span data-i18n="legendBipad">BIPAD gauges (separate source)</span></span>
-            <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">At or above DHM danger level</span></span>
-            <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">At or above DHM warning level</span></span>
-            <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below warning level</span></span>
-            <span class="legend-item"><span class="legend-pin" aria-hidden="true"></span><span data-i18n="legendUnknown">No current verified reading</span></span>
+            <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">Danger reported</span></span>
+            <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">Warning reported</span></span>
+            <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below published threshold</span></span>
+            <span class="legend-item"><span class="legend-pin legend-unknown" aria-hidden="true"></span><span data-i18n="legendUnknown">Unavailable, stale or unclassified</span></span>
           </div>
           <p class="map-caveat" data-i18n="priorityDisclaimer">Highlighted places are the community-priority locations you provided. Pins are approximate references, not official flood boundaries or live risk classifications.</p>
           <h3 class="priority-list-title" data-i18n="priorityLocations">Priority locations</h3>

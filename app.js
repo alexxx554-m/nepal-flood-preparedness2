@@ -5,7 +5,7 @@
   const bipadRiverApiUrl = typeof config.bipadRiverApiUrl === 'string' ? config.bipadRiverApiUrl : '/api/bipad/river';
   const bipadRainfallApiUrl = typeof config.bipadRainfallApiUrl === 'string' ? config.bipadRainfallApiUrl : '/api/bipad/rain';
   const bipadAlertsApiUrl = typeof config.bipadAlertsApiUrl === 'string' ? config.bipadAlertsApiUrl : '/api/bipad/alerts';
-  const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 30000) : 120000;
+  const pollIntervalMs = Number.isFinite(config.pollIntervalMs) ? Math.max(config.pollIntervalMs, 30000) : 60000;
   const staleAfterMs = Number.isFinite(config.staleAfterMs) ? Math.max(config.staleAfterMs, 60000) : 30 * 60 * 1000;
   const strings = {
     en: {
@@ -20,17 +20,32 @@
     locationHelp: 'Filter DHM gauge stations by the district or river reported by DHM.',
     prototypeBanner: 'Prototype — waiting for official DHM monitoring data.',
     mapEyebrow: 'EXPLORE YOUR AREA',
-    mapTitle: 'Flood-affected locations & DHM gauges',
-    mapRegion: 'Central Nepal · 7 priority districts',
+    mapTitle: 'Nepal flood monitoring map',
+    mapRegion: 'Nepal · 77 districts',
+    districtSearchLabel: 'Find a district',
+    districtSearchPlaceholder: 'Type a district name',
     mapError: 'The map could not load. Check your connection or open the map in OpenStreetMap.',
+    readingOutdated: 'Outdated reading',
+    readingUnavailable: 'Reading unavailable',
+    readingUnclassified: 'Status unclassified by source',
+    districtLabel: 'District',
+    latestReading: 'Latest reading',
+    dhmRiverSource: 'Department of Hydrology and Meteorology (DHM) river station',
+    dhmRainSource: 'Department of Hydrology and Meteorology (DHM) rainfall station',
+    bipadRiverSourceLabel: 'BIPAD Portal river station',
     legendPin: 'Approximate flood-affected area reference',
+    legendDistricts: 'District boundaries',
+    legendRivers: 'Major rivers (OpenStreetMap)',
+    legendRiverStations: 'DHM river gauges',
+    legendRainStations: 'DHM rainfall gauges',
+    legendBipadStations: 'BIPAD river gauges',
     legendRiver: 'Rivers shown on the map',
-    legendDanger: 'At or above DHM danger level',
-    legendWarning: 'At or above DHM warning level',
-    legendBelow: 'Below warning level',
-    legendUnknown: 'No current verified reading',
+    legendDanger: 'Danger reported by source',
+    legendWarning: 'Warning reported by source',
+    legendBelow: 'Below published threshold (not an area safety signal)',
+    legendUnknown: 'Unavailable, stale or unclassified',
     legendBipad: 'BIPAD gauges (separate source)',
-    mapCaveat: 'River lines are map features, not live readings. Status applies only to DHM monitoring stations with fresh data and published thresholds. “Below warning level” is not a guarantee of safety in the surrounding area.',
+    mapCaveat: 'Station colours reflect source-reported status only. Grey means missing, stale or unclassified data. River lines are OpenStreetMap features, not live readings. A below-threshold gauge does not mean the surrounding area is safe.',
     mapWaiting: 'Waiting for official DHM river data…',
     prototypeConnected: 'Prototype — DHM station data connected. Not an emergency service.',
     mapUpdated: 'DHM station data received at {time}. Status is for monitored stations only.',
@@ -68,14 +83,14 @@
     monitorTitle: 'DHM river monitoring',
     feedUnavailableTitle: 'Waiting for DHM river monitoring data',
     feedUnavailableText: 'Current station readings and official thresholds will appear here when the DHM source is reachable.',
-    refreshCopy: 'DHM stations are checked every two minutes while this page is open.',
+    refreshCopy: 'DHM stations are checked every minute while this page is open.',
     notConnected: 'Not connected',
     connected: 'DHM data received',
     stale: 'Data is old',
     checking: 'Checking DHM…',
     feedErrorTitle: 'DHM monitoring data is unavailable',
     feedErrorText: 'No current risk status can be shown. Check DHM directly.',
-    liveRefresh: 'Checking DHM again in two minutes.',
+    liveRefresh: 'Checking DHM again in one minute.',
     noDistrict: 'All areas',
     source: 'Source',
     issued: 'Observed',
@@ -92,17 +107,32 @@
     locationHelp: 'DHM ले दिएको जिल्ला वा नदीअनुसार मापन केन्द्र छान्नुहोस्।',
     prototypeBanner: 'प्रोटोटाइप — आधिकारिक DHM निगरानी तथ्याङ्कको प्रतीक्षामा।',
     mapEyebrow: 'आफ्नो क्षेत्र हेर्नुहोस्',
-    mapTitle: 'बाढी प्रभावित स्थान र DHM मापन केन्द्र',
-    mapRegion: 'मध्य नेपाल · ७ प्राथमिकता जिल्ला',
+    mapTitle: 'नेपाल बाढी निगरानी नक्सा',
+    mapRegion: 'नेपाल · ७७ जिल्ला',
+    districtSearchLabel: 'जिल्ला खोज्नुहोस्',
+    districtSearchPlaceholder: 'जिल्लाको नाम लेख्नुहोस्',
     mapError: 'नक्सा खुल्न सकेन। इन्टरनेट जाँच्नुहोस् वा OpenStreetMap मा खोल्नुहोस्।',
+    readingOutdated: 'पुरानो मापन',
+    readingUnavailable: 'मापन उपलब्ध छैन',
+    readingUnclassified: 'स्रोतले स्थिति वर्गीकरण गरेको छैन',
+    districtLabel: 'जिल्ला',
+    latestReading: 'पछिल्लो मापन',
+    dhmRiverSource: 'जल तथा मौसम विज्ञान विभाग (DHM) नदी केन्द्र',
+    dhmRainSource: 'जल तथा मौसम विज्ञान विभाग (DHM) वर्षा केन्द्र',
+    bipadRiverSourceLabel: 'BIPAD पोर्टल नदी केन्द्र',
     legendPin: 'बाढी प्रभावित क्षेत्रको अनुमानित सन्दर्भ स्थान',
+    legendDistricts: 'जिल्ला सीमा',
+    legendRivers: 'मुख्य नदीहरू (OpenStreetMap)',
+    legendRiverStations: 'DHM नदी मापन केन्द्र',
+    legendRainStations: 'DHM वर्षा मापन केन्द्र',
+    legendBipadStations: 'BIPAD नदी मापन केन्द्र',
     legendRiver: 'नक्सामा देखाइएका नदीहरू',
-    legendDanger: 'DHM को खतराको तह पुगेको वा नाघेको',
-    legendWarning: 'DHM को चेतावनी तह पुगेको वा नाघेको',
-    legendBelow: 'चेतावनी तहभन्दा तल',
-    legendUnknown: 'हालको पुष्टि भएको मापन छैन',
+    legendDanger: 'स्रोतले खतरा जनाएको',
+    legendWarning: 'स्रोतले चेतावनी जनाएको',
+    legendBelow: 'प्रकाशित सीमाभन्दा तल (क्षेत्र सुरक्षित भन्ने होइन)',
+    legendUnknown: 'उपलब्ध छैन, पुरानो वा वर्गीकरण नभएको',
     legendBipad: 'BIPAD मापन केन्द्र (अलग स्रोत)',
-    mapCaveat: 'नदीका रेखाहरू नक्साका विवरण हुन्, प्रत्यक्ष मापन होइनन्। स्थिति ताजा तथ्याङ्क र प्रकाशित सीमा भएका DHM मापन केन्द्रमा मात्र लागू हुन्छ। “चेतावनी तहभन्दा तल” हुनु आसपासको क्षेत्र सुरक्षित छ भन्ने ग्यारेन्टी होइन।',
+    mapCaveat: 'मापन केन्द्रको रङ स्रोतले दिएको स्थितिमा मात्र आधारित छ। खैरो रङको अर्थ तथ्याङ्क छैन, पुरानो छ वा वर्गीकरण भएको छैन। नदी रेखा OpenStreetMap का विवरण हुन्, प्रत्यक्ष मापन होइनन्। सीमा तलको मापनले आसपासको क्षेत्र सुरक्षित छ भन्ने जनाउँदैन।',
     mapWaiting: 'आधिकारिक DHM नदी तथ्याङ्कको प्रतीक्षामा…',
     prototypeConnected: 'प्रोटोटाइप — DHM केन्द्रको तथ्याङ्क जोडिएको छ। यो आपत्कालीन सेवा होइन।',
     mapUpdated: 'DHM केन्द्रको तथ्याङ्क {time} मा प्राप्त भयो। स्थिति मापन केन्द्रमा मात्र लागू हुन्छ।',
@@ -140,14 +170,14 @@
     monitorTitle: 'DHM नदी निगरानी',
     feedUnavailableTitle: 'DHM नदी निगरानी तथ्याङ्कको प्रतीक्षामा',
     feedUnavailableText: 'DHM स्रोत उपलब्ध भएपछि हालका मापन र आधिकारिक सीमा यहाँ देखिनेछन्।',
-    refreshCopy: 'यो पृष्ठ खुला हुँदा DHM केन्द्र हरेक दुई मिनेटमा जाँचिन्छ।',
+    refreshCopy: 'यो पृष्ठ खुला हुँदा DHM केन्द्र हरेक मिनेटमा जाँचिन्छ।',
     notConnected: 'जडान भएको छैन',
     connected: 'DHM तथ्याङ्क प्राप्त',
     stale: 'पुरानो तथ्याङ्क',
     checking: 'DHM जाँच हुँदैछ…',
     feedErrorTitle: 'DHM निगरानी तथ्याङ्क उपलब्ध छैन',
     feedErrorText: 'हालको जोखिम स्थिति देखाउन सकिएन। DHM मा प्रत्यक्ष जाँच गर्नुहोस्।',
-    liveRefresh: 'दुई मिनेटमा DHM पुनः जाँच हुनेछ।',
+    liveRefresh: 'एक मिनेटमा DHM पुनः जाँच हुनेछ।',
     noDistrict: 'सबै क्षेत्र',
     source: 'स्रोत',
     issued: 'मापन समय',
@@ -213,6 +243,19 @@
     Nawalpur: 'नवलपुर', 'Nawalparasi East': 'पूर्वी नवलपरासी'
   };
   const riversNe = { Bhotekoshi: 'भोटेकोशी', 'Bhote Koshi': 'भोटेकोशी', Trishuli: 'त्रिशूली', Narayani: 'नारायणी', Koshi: 'कोशी', Karnali: 'कर्णाली', Bagmati: 'बागमती' };
+  const districtNameOverrides = {
+    CHITAWAN: 'Chitwan',
+    KABHREPALANCHOK: 'Kavrepalanchok',
+    NAWALPARASI_E: 'East Nawalparasi',
+    NAWALPARASI_W: 'West Nawalparasi',
+    RUKUM_E: 'East Rukum',
+    RUKUM_W: 'West Rukum',
+    TANAHU: 'Tanahun',
+    TERHATHUM: 'Tehrathum'
+  };
+  const districtNameAliases = new Map();
+  const districtBoundaryLayers = new Map();
+  let districtFeatures = [];
   const priorityLocations = [
     { district: 'Rasuwa', name: 'Rasuwagadhi', nameNe: 'रसुवागढी', coordinates: [28.285, 85.369] },
     { district: 'Rasuwa', name: 'Timure', nameNe: 'टिमुरे', coordinates: [28.254, 85.375] },
@@ -239,7 +282,9 @@
   let districtMap = null;
   const priorityMarkers = [];
   let priorityLayer = null;
+  let districtBoundaryLayer = null;
   let riverStationLayer = null;
+  let rainfallStationLayer = null;
   let bipadRiverLayer = null;
   const $ = (selector) => document.querySelector(selector);
 
@@ -248,6 +293,7 @@
     try { localStorage.setItem('sajag-language', language); } catch (error) { console.warn('Language preference could not be saved.', error); }
     document.documentElement.lang = language === 'ne' ? 'ne' : 'en';
     document.body.classList.toggle('lang-ne', language === 'ne');
+    $('#map-district-search').placeholder = strings[language].districtSearchPlaceholder;
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const value = strings[language][element.dataset.i18n];
       if (value !== undefined) element.innerHTML = value;
@@ -269,18 +315,39 @@
     renderMonitoring();
   }
 
-  function selectedMapView() {
-    const district = $('#district').value;
-    const locations = district
-      ? priorityLocations.filter((location) => location.district === canonicalDistrict(district))
-      : priorityLocations;
-    if (locations.length) {
-      return {
-        bounds: window.L.latLngBounds(locations.map((location) => location.coordinates)),
-        zoom: 6
-      };
+  function fitMapToSelection() {
+    if (!districtMap) return;
+    const selection = $('#district').value;
+    if (!selection && districtBoundaryLayer) {
+      districtMap.fitBounds(districtBoundaryLayer.getBounds(), { padding: [12, 12], maxZoom: 7, animate: false });
+      return;
     }
-    return { coordinates: [27.95, 84.75], zoom: 7 };
+    if (selection && !selection.startsWith('river:')) {
+      const districtLayer = districtBoundaryLayers.get(canonicalDistrict(selection));
+      if (districtLayer?.getBounds().isValid()) {
+        districtMap.fitBounds(districtLayer.getBounds(), { padding: [20, 20], maxZoom: 9, animate: false });
+        return;
+      }
+    }
+    const stations = selectedStations([
+      ...(latestRiverData?.stations ?? []),
+      ...(latestRainfallData?.stations ?? []),
+      ...(latestBipadRiverData?.stations ?? [])
+    ]).filter((station) => Number.isFinite(station.lat) && Number.isFinite(station.lon));
+    const locations = selection && !selection.startsWith('river:')
+      ? priorityLocations.filter((location) => canonicalDistrict(location.district) === canonicalDistrict(selection))
+      : [];
+    const coordinates = [
+      ...stations.map((station) => [station.lat, station.lon]),
+      ...locations.map((location) => location.coordinates)
+    ];
+    if (coordinates.length) {
+      districtMap.fitBounds(window.L.latLngBounds(coordinates), { padding: [20, 20], maxZoom: 9, animate: false });
+    } else if (districtBoundaryLayer) {
+      districtMap.fitBounds(districtBoundaryLayer.getBounds(), { padding: [12, 12], maxZoom: 7, animate: false });
+    } else {
+      districtMap.setView([28.25, 84.0], 6, { animate: false });
+    }
   }
 
   function updateMapLabels() {
@@ -289,6 +356,9 @@
       marker.setTooltipContent(name);
       marker.setPopupContent(`<strong>${name}</strong><br>${language === 'ne' ? districtsNe[location.district] : location.district}<br>${strings[language].priorityDisclaimer}`);
     }
+    districtBoundaryLayers.forEach((layer, district) => {
+      if (layer) layer.setTooltipContent(language === 'ne' && districtsNe[district] ? districtsNe[district] : district);
+    });
     renderRiverMap();
   }
 
@@ -299,13 +369,20 @@
       return;
     }
     try {
-      districtMap = window.L.map('district-map', { scrollWheelZoom: false }).setView([28.15, 84.1], 6);
+      districtMap = window.L.map('district-map', {
+        scrollWheelZoom: false,
+        preferCanvas: true,
+        tap: true
+      }).setView([28.25, 84.0], 6);
       window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
       }).addTo(districtMap);
+      districtMap.createPane('districtBoundaries');
+      districtMap.getPane('districtBoundaries').style.zIndex = '350';
       priorityLayer = window.L.layerGroup().addTo(districtMap);
       riverStationLayer = window.L.layerGroup().addTo(districtMap);
+      rainfallStationLayer = window.L.layerGroup().addTo(districtMap);
       bipadRiverLayer = window.L.layerGroup().addTo(districtMap);
       for (const location of priorityLocations) {
         const districtLabel = language === 'ne' ? districtsNe[location.district] : location.district;
@@ -319,11 +396,7 @@
         }).addTo(priorityLayer);
         marker.bindTooltip(name, { direction: 'top', offset: [0, -7] });
         marker.bindPopup(`<strong>${name}</strong><br>${districtLabel}<br>${strings[language].priorityDisclaimer}`);
-        marker.on('click', () => {
-          $('#district').value = location.district;
-          updateMapLabels();
-          renderMonitoring();
-        });
+        marker.on('click', () => selectDistrict(location.district));
         priorityMarkers.push({ marker, location });
       }
       districtMap.on('tileerror', () => {
@@ -331,10 +404,82 @@
       });
       window.setTimeout(() => districtMap && districtMap.invalidateSize(), 0);
       updateMapLabels();
+      loadDistrictBoundaries();
     } catch (error) {
       $('#map-error').hidden = false;
       console.error('Unable to initialize the district map:', error);
     }
+  }
+
+  async function loadDistrictBoundaries() {
+    try {
+      const response = await fetch('/data/nepal-districts.geojson', { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`District boundaries returned HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data.features) || data.features.length !== 77) {
+        throw new Error('District boundary data did not contain all 77 districts');
+      }
+      districtFeatures = data.features.filter((feature) =>
+        typeof feature.properties?.district === 'string' &&
+        ['Polygon', 'MultiPolygon'].includes(feature.geometry?.type)
+      );
+      if (districtFeatures.length !== 77) throw new Error('District boundary data contains invalid features');
+      districtFeatures.forEach((feature) => {
+        const district = displayDistrictName(feature.properties.district);
+        registerDistrictName(feature.properties.district, district);
+        districtBoundaryLayers.set(district, null);
+      });
+      registerDistrictName('Nawalparasi East', 'East Nawalparasi');
+      registerDistrictName('Nawalpur', 'East Nawalparasi');
+      priorityLocations.forEach((location) => registerDistrictName(location.district));
+      districtBoundaryLayer = window.L.geoJSON(data, {
+        pane: 'districtBoundaries',
+        style: (feature) => ({
+          color: districtKey(canonicalDistrict(feature.properties.district)) === districtKey(canonicalDistrict($('#district').value))
+            ? '#347c91'
+            : '#738a87',
+          weight: districtKey(canonicalDistrict(feature.properties.district)) === districtKey(canonicalDistrict($('#district').value))
+            ? 2
+            : 0.8,
+          opacity: 0.85,
+          fillColor: '#ffffff',
+          fillOpacity: 0.015
+        }),
+        onEachFeature: (feature, layer) => {
+          const district = displayDistrictName(feature.properties.district);
+          districtBoundaryLayers.set(district, layer);
+          const label = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+          layer.bindTooltip(label, { sticky: true, direction: 'auto' });
+          layer.on('click', () => selectDistrict(district));
+        }
+      }).addTo(districtMap);
+      updateDistrictOptions([
+        ...(latestRiverData?.stations ?? []),
+        ...(latestRainfallData?.stations ?? []),
+        ...(latestBipadRiverData?.stations ?? [])
+      ]);
+      renderRiverMap();
+      fitMapToSelection();
+    } catch (error) {
+      $('#map-error').hidden = false;
+      console.error('Unable to load district boundary data:', error);
+    }
+  }
+
+  function selectDistrict(district) {
+    if (!district) {
+      $('#district').value = '';
+      $('#district').dispatchEvent(new Event('change'));
+      return;
+    }
+    const canonical = canonicalDistrict(district);
+    const option = [...$('#district').options].find((item) =>
+      item.value && districtKey(canonicalDistrict(item.value)) === districtKey(canonical)
+    );
+    if (!option) return;
+    $('#district').value = option.value;
+    $('#map-district-search').value = option.dataset.labelEn || option.value;
+    $('#district').dispatchEvent(new Event('change'));
   }
 
   function setConnection(state, labelKey) {
@@ -358,29 +503,43 @@
       const riverName = selection.slice(6).toLocaleLowerCase();
       return stations.filter((station) => (station.river || '').toLocaleLowerCase() === riverName);
     }
-    const aliases = districtAliases(selection);
-    return stations.filter((station) => aliases.includes(canonicalDistrict(station.district).toLocaleLowerCase()));
+    const selectedDistrict = canonicalDistrict(selection);
+    return stations.filter((station) =>
+      districtKey(canonicalDistrict(station.district)) === districtKey(selectedDistrict)
+    );
   }
 
-  function priorityDistrictStations(stations) {
-    const districts = new Set(priorityLocations.map((location) => location.district));
-    return stations.filter((station) => typeof station.district === 'string' &&
-      districts.has(canonicalDistrict(station.district)));
+  function districtKey(district) {
+    return String(district || '').toLocaleLowerCase().replaceAll(/[^a-z0-9]/g, '');
+  }
+
+  function displayDistrictName(value) {
+    const raw = String(value || '').trim();
+    const override = districtNameOverrides[raw.toLocaleUpperCase()];
+    if (override) return override;
+    return raw.toLocaleLowerCase().replaceAll(/(^|[\s_-])([a-z])/g, (_, separator, letter) =>
+      `${separator}${letter.toLocaleUpperCase()}`
+    );
+  }
+
+  function registerDistrictName(rawName, canonicalName = displayDistrictName(rawName)) {
+    if (!rawName || !canonicalName) return;
+    districtNameAliases.set(districtKey(rawName), canonicalName);
+    districtNameAliases.set(districtKey(canonicalName), canonicalName);
+    if (canonicalName === 'East Nawalparasi') {
+      ['Nawalparasi East', 'Nawalpur'].forEach((alias) =>
+        districtNameAliases.set(districtKey(alias), canonicalName)
+      );
+    } else if (canonicalName === 'West Nawalparasi') {
+      districtNameAliases.set(districtKey('Nawalparasi West'), canonicalName);
+    }
   }
 
   function canonicalDistrict(district) {
-    const normalized = district.toLocaleLowerCase().replaceAll(/[\s-]+/g, '');
-    if (['eastnawalparasi', 'nawalparasieast', 'nawalpur'].includes(normalized)) return 'East Nawalparasi';
-    return priorityLocations.find((location) =>
-      location.district.toLocaleLowerCase().replaceAll(/[\s-]+/g, '') === normalized
-    )?.district || district;
-  }
-
-  function districtAliases(district) {
-    if (canonicalDistrict(district) === 'East Nawalparasi') {
-      return ['east nawalparasi', 'nawalparasi east', 'nawalpur'];
-    }
-    return [district.toLocaleLowerCase()];
+    const key = districtKey(district);
+    if (districtNameAliases.has(key)) return districtNameAliases.get(key);
+    const priority = priorityLocations.find((location) => districtKey(location.district) === key);
+    return priority ? priority.district : displayDistrictName(district);
   }
 
   function currentRiverStatus(station) {
@@ -398,23 +557,28 @@
   function updateDistrictOptions(stations) {
     const select = $('#district');
     const previous = select.value;
-    const districts = [...new Set(stations.map((station) => station.district).filter(Boolean))]
-      .sort((left, right) => left.localeCompare(right));
+    const districts = [...new Set([
+      ...districtFeatures.map((feature) => displayDistrictName(feature.properties.district)),
+      ...stations.map((station) => canonicalDistrict(station.district)).filter(Boolean),
+      ...priorityLocations.map((location) => location.district)
+    ])].sort((left, right) => left.localeCompare(right));
     const rivers = [...new Set(stations.map((station) => station.river).filter(Boolean))]
       .sort((left, right) => left.localeCompare(right));
     const allAreas = new Option(strings[language].noDistrict, '');
     select.replaceChildren(allAreas);
-    const availableDistricts = [...new Set([
-      ...priorityLocations.map((location) => location.district),
-      ...districts
-    ])].sort((left, right) => left.localeCompare(right));
-    for (const district of availableDistricts) {
+    for (const district of districts) {
       const option = new Option(district, district);
       option.dataset.labelEn = district;
       if (districtsNe[district]) option.dataset.labelNe = districtsNe[district];
       if (language === 'ne' && option.dataset.labelNe) option.textContent = option.dataset.labelNe;
       select.add(option);
     }
+    const districtSearchOptions = $('#district-search-options');
+    districtSearchOptions.replaceChildren();
+    districts.forEach((district) => {
+      const option = new Option(district);
+      districtSearchOptions.append(option);
+    });
     for (const river of rivers) {
       const option = new Option(river, `river:${river}`);
       option.dataset.labelEn = river;
@@ -424,6 +588,9 @@
       select.add(option);
     }
     if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+    if (document.activeElement !== $('#map-district-search')) {
+      $('#map-district-search').value = previous && !previous.startsWith('river:') ? previous : '';
+    }
   }
 
   function markerColor(status) {
@@ -435,24 +602,68 @@
     }[status] || '#74858a';
   }
 
-  function createStationPopup(station) {
+  function stationIcon(shape, status) {
+    const statusClass = ['danger', 'warning', 'below-warning', 'unknown'].includes(status) ? status : 'unknown';
+    const shapeClass = shape === 'rain' ? 'station-symbol-rain' : 'station-symbol-bipad';
+    return window.L.divIcon({
+      className: 'station-div-icon',
+      html: `<span class="station-symbol ${shapeClass} station-status-${statusClass}" aria-hidden="true"></span>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+  }
+
+  function createStationPopup(station, sourceLabel, readingType = 'river') {
     const content = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = station.name;
     const status = document.createElement('p');
     const currentStatus = currentRiverStatus(station);
-    status.textContent = strings[language][currentStatus === 'warning' ? 'activeWarning' : currentStatus === 'below-warning' ? 'belowWarning' : currentStatus] || strings[language].unknown;
+    const age = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
+    const statusLabel = currentStatus === 'unknown'
+      ? !station.observedAt ? strings[language].readingUnavailable
+        : age < 0 || age > staleAfterMs ? strings[language].readingOutdated
+          : strings[language].readingUnclassified
+      : strings[language][currentStatus === 'warning' ? 'activeWarning' : currentStatus === 'below-warning' ? 'belowWarning' : currentStatus];
+    status.textContent = statusLabel || strings[language].unknown;
     content.append(title, status);
+    if (station.district) {
+      const district = document.createElement('p');
+      const districtName = canonicalDistrict(station.district);
+      district.textContent = `${strings[language].districtLabel}: ${language === 'ne' && districtsNe[districtName] ? districtsNe[districtName] : districtName}`;
+      content.append(district);
+    }
     if (station.river) {
       const river = document.createElement('p');
       river.textContent = station.river;
       content.append(river);
     }
-    if (station.level !== null) {
+    const value = readingType === 'rainfall' ? station.value : station.level;
+    if (value !== null && value !== undefined) {
       const level = document.createElement('p');
-      level.textContent = `${strings[language].gaugeValue}: ${station.level}`;
+      const unit = station.unit ? ` ${station.unit}` : '';
+      level.textContent = `${strings[language].latestReading}: ${value}${unit}`;
       content.append(level);
+    } else {
+      const noValue = document.createElement('p');
+      noValue.textContent = strings[language].readingUnavailable;
+      content.append(noValue);
     }
+    if (readingType === 'river') {
+      if (station.warningLevel !== null && station.warningLevel !== undefined) {
+        const warning = document.createElement('p');
+        warning.textContent = `${strings[language].warningThreshold}: ${station.warningLevel}`;
+        content.append(warning);
+      }
+      if (station.dangerLevel !== null && station.dangerLevel !== undefined) {
+        const danger = document.createElement('p');
+        danger.textContent = `${strings[language].dangerThreshold}: ${station.dangerLevel}`;
+        content.append(danger);
+      }
+    }
+    const source = document.createElement('p');
+    source.textContent = `${strings[language].source}: ${sourceLabel}`;
+    content.append(source);
     if (station.observedAt) {
       const observed = document.createElement('p');
       observed.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
@@ -461,20 +672,42 @@
     return content;
   }
 
+  function updateDistrictBoundaryStyles() {
+    if (!districtBoundaryLayer) return;
+    const selected = $('#district').value && !$('#district').value.startsWith('river:')
+      ? districtKey(canonicalDistrict($('#district').value))
+      : '';
+    districtBoundaryLayer.setStyle((feature) => {
+      const isSelected = selected &&
+        districtKey(canonicalDistrict(feature.properties.district)) === selected;
+      return {
+        color: isSelected ? '#347c91' : '#738a87',
+        weight: isSelected ? 2 : 0.8,
+        opacity: 0.85,
+        fillColor: isSelected ? '#72a9b5' : '#ffffff',
+        fillOpacity: isSelected ? 0.12 : 0.015
+      };
+    });
+  }
+
   function renderRiverMap() {
-    if (!districtMap || !riverStationLayer || !bipadRiverLayer || !priorityLayer) return;
+    if (!districtMap || !riverStationLayer || !rainfallStationLayer || !bipadRiverLayer || !priorityLayer) return;
     riverStationLayer.clearLayers();
+    rainfallStationLayer.clearLayers();
     bipadRiverLayer.clearLayers();
     const selection = $('#district').value;
     const selectedPriorityLocations = priorityLocations.filter((location) =>
-      !selection || (!selection.startsWith('river:') && location.district === canonicalDistrict(selection))
+      !selection || (!selection.startsWith('river:') && canonicalDistrict(location.district) === canonicalDistrict(selection))
     );
     priorityLayer.clearLayers();
     for (const { marker, location } of priorityMarkers) {
       if (selectedPriorityLocations.includes(location)) marker.addTo(priorityLayer);
     }
     const dhmStations = latestRiverData
-      ? selectedStations(priorityDistrictStations(latestRiverData.stations))
+      ? selectedStations(latestRiverData.stations)
+      : [];
+    const rainfallStations = latestRainfallData
+      ? selectedStations(latestRainfallData.stations)
       : [];
     const bipadStations = latestBipadRiverData
       ? selectedStations(latestBipadRiverData.stations).filter((station) =>
@@ -493,55 +726,32 @@
       const tooltip = document.createElement('span');
       tooltip.textContent = station.name;
       marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
-      marker.bindPopup(createStationPopup(station));
+      marker.bindPopup(createStationPopup(station, strings[language].dhmRiverSource));
+    }
+    for (const station of rainfallStations) {
+      if (!Number.isFinite(station.lat) || !Number.isFinite(station.lon)) continue;
+      const marker = window.L.marker([station.lat, station.lon], {
+        icon: stationIcon('rain', currentRiverStatus(station)),
+        keyboard: true,
+        title: station.name
+      }).addTo(rainfallStationLayer);
+      const tooltip = document.createElement('span');
+      tooltip.textContent = station.name;
+      marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
+      marker.bindPopup(createStationPopup(station, strings[language].dhmRainSource, 'rainfall'));
     }
     for (const station of bipadStations) {
-      const marker = window.L.circleMarker([station.lat, station.lon], {
-        radius: currentRiverStatus(station) === 'danger' || currentRiverStatus(station) === 'warning' ? 8 : 6,
-        color: '#ffffff',
-        weight: 2,
-        fillColor: '#7353a6',
-        fillOpacity: 1
+      const marker = window.L.marker([station.lat, station.lon], {
+        icon: stationIcon('bipad', currentRiverStatus(station)),
+        keyboard: true,
+        title: station.name
       }).addTo(bipadRiverLayer);
       const tooltip = document.createElement('span');
       tooltip.textContent = station.name;
       marker.bindTooltip(tooltip, { direction: 'top', offset: [0, -7] });
-      const content = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = station.name;
-      const source = document.createElement('p');
-      source.textContent = strings[language].bipadRiverSource;
-      const status = document.createElement('p');
-      const statusKey = station.status === 'warning' ? 'activeWarning' : station.status === 'below-warning' ? 'belowWarning' : station.status;
-      status.textContent = strings[language][statusKey] || strings[language].unknown;
-      const area = document.createElement('p');
-      area.textContent = station.district;
-      content.append(title, source, status, area);
-      if (station.level !== null) {
-        const level = document.createElement('p');
-        level.textContent = `${strings[language].gaugeValue}: ${station.level}`;
-        content.append(level);
-      }
-      if (station.observedAt) {
-        const observed = document.createElement('p');
-        observed.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
-        content.append(observed);
-      }
-      marker.bindPopup(content);
+      marker.bindPopup(createStationPopup(station, strings[language].bipadRiverSourceLabel));
     }
-    const stationCoordinates = [
-      ...dhmStations.map((station) => [station.lat, station.lon]),
-      ...bipadStations.map((station) => [station.lat, station.lon]),
-      ...selectedPriorityLocations.map((location) => location.coordinates)
-    ];
-    if (stationCoordinates.length) {
-      const bounds = window.L.latLngBounds(stationCoordinates);
-      districtMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 9, animate: false });
-    } else {
-      const view = selectedMapView();
-      if (view.bounds) districtMap.fitBounds(view.bounds, { padding: [24, 24], maxZoom: 8, animate: false });
-      else districtMap.setView(view.coordinates, view.zoom, { animate: false });
-    }
+    updateDistrictBoundaryStyles();
     const center = districtMap.getCenter();
     $('#open-map-link').href = `https://www.openstreetmap.org/#map=${districtMap.getZoom()}/${center.lat}/${center.lng}`;
   }
@@ -602,7 +812,7 @@
       $('#rainfall-state span:last-child').textContent = strings[language].rainfallUnavailable;
       return;
     }
-    const stations = selectedStations(priorityDistrictStations(latestRainfallData.stations)).filter((station) => {
+    const stations = selectedStations(latestRainfallData.stations).filter((station) => {
       const age = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
       return station.current && station.observedAt && age >= 0 && age <= staleAfterMs && station.value !== null;
     });
@@ -745,9 +955,13 @@
       renderRainfall();
       return;
     }
-    const priorityStations = priorityDistrictStations(latestRiverData.stations);
-    updateDistrictOptions(priorityStations);
-    const stations = selectedStations(priorityStations);
+    const allStations = [
+      ...latestRiverData.stations,
+      ...(latestRainfallData?.stations ?? []),
+      ...(latestBipadRiverData?.stations ?? [])
+    ];
+    updateDistrictOptions(allStations);
+    const stations = selectedStations(latestRiverData.stations);
     const danger = stations.filter((station) => currentRiverStatus(station) === 'danger').length;
     const warning = stations.filter((station) => currentRiverStatus(station) === 'warning').length;
     const below = stations.filter((station) => currentRiverStatus(station) === 'below-warning').length;
@@ -794,6 +1008,7 @@
       Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.stations) &&
       data.stations.every((station) => station && typeof station.name === 'string' &&
         Number.isFinite(station.lat) && Number.isFinite(station.lon) &&
+        ['danger', 'warning', 'below-warning', 'unknown'].includes(station.status) &&
         (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))) &&
         (station.value === null || Number.isFinite(station.value)) && typeof station.current === 'boolean');
   }
@@ -909,8 +1124,23 @@
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
   $('#refresh-button').addEventListener('click', checkMonitoring);
   $('#district').addEventListener('change', () => {
+    const selected = $('#district').value;
+    $('#map-district-search').value = selected && !selected.startsWith('river:') ? selected : '';
     updateMapLabels();
     renderMonitoring();
+    fitMapToSelection();
+  });
+  $('#map-district-search').addEventListener('change', () => {
+    const search = $('#map-district-search').value.trim();
+    if (!search) {
+      selectDistrict('');
+      return;
+    }
+    const match = [...$('#district').options].find((option) =>
+      option.value && districtKey(canonicalDistrict(option.value)) === districtKey(canonicalDistrict(search))
+    );
+    if (match) selectDistrict(match.value);
+    else $('#map-district-search').value = $('#district').value;
   });
   updateDistrictOptions([]);
   applyLanguage(language);
