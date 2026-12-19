@@ -5,6 +5,6 @@ window.SAJAG_CONFIG = {
   bipadRiverApiUrl: "/api/bipad/river",
   bipadRainfallApiUrl: "/api/bipad/rain",
   bipadAlertsApiUrl: "/api/bipad/alerts",
-  pollIntervalMs: 120000,
+  pollIntervalMs: 60000,
   staleAfterMs: 30 * 60 * 1000
 };

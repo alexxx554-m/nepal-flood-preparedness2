@@ -36,7 +36,7 @@ node server.js
 
 In Codespaces, forward port `8000` and open the forwarded site. The same-origin backend requests DHM and BIPAD data, avoiding browser CORS restrictions. If an official source is unreachable or returns an unrecognized response, that source shows no current status instead of guessed data. Opening `index.html` through a static server will not provide the monitoring API routes.
 
-The page checks the feeds every two minutes while visible; **this is polling, not a guaranteed real-time emergency alert service**. A public deployment needs a persistent, monitored backend, feed-health monitoring, official review, coverage validation and an independently tested alert/notification process.
+The page checks the feeds every minute while visible and checks again when brought back to the foreground; **this is polling, not a guaranteed real-time emergency alert service**. New readings can only appear after DHM or BIPAD publishes them, so more frequent checks cannot speed up the source itself. A public deployment needs a persistent, monitored backend, feed-health monitoring, official review, coverage validation and an independently tested alert/notification process.
 
 The hydrology observation API may require credentials; this project does not call it or include credentials. Never place API keys or secrets in `config.js` or other browser-served files.
 
