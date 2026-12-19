@@ -26,7 +26,7 @@
         <span class="brand-copy"><strong>Sajag Nepal</strong><small data-i18n="brandTag">Flood readiness, made clear</small></span>
       </a>
       <nav class="header-actions" aria-label="Page controls">
-        <a class="nav-link" href="#emergency-support" data-i18n="emergencyLink">Emergency contacts</a>
+        <button type="button" class="emergency-open-button" id="open-emergency-dialog" data-i18n="emergencyLink">Emergency contacts</button>
         <a class="nav-link" href="#prepare" data-i18n="prepareLink">Prepare</a>
         <a class="nav-link" href="#sources" data-i18n="sourcesLink">Information sources</a>
         <div class="language-switch" role="group" aria-label="Language">
@@ -35,6 +35,28 @@
         </div>
       </nav>
     </header>
+
+    <dialog class="emergency-dialog" id="emergency-dialog" aria-labelledby="emergency-title">
+      <section class="emergency-section" id="emergency-support">
+        <div class="emergency-heading">
+          <div>
+            <p class="eyebrow" data-i18n="emergencyEyebrow">OFFICIAL EMERGENCY CONTACTS</p>
+            <h2 id="emergency-title" data-i18n="emergencyTitle">Emergency support</h2>
+            <p class="emergency-intro" data-i18n="emergencyIntro">Use these published numbers to contact the relevant official service directly.</p>
+          </div>
+          <div class="emergency-heading-actions">
+            <button type="button" class="emergency-dialog-close" id="close-emergency-dialog" data-i18n="emergencyClose">Close</button>
+            <a class="emergency-primary-call" href="tel:100" aria-label="Call Nepal Police at 100 / १०० मा नेपाल प्रहरीलाई फोन गर्नुहोस्">
+              <span data-i18n="emergencyCallPolice">Call Nepal Police</span>
+              <strong>100</strong>
+            </a>
+          </div>
+        </div>
+        <p class="emergency-directory-state" id="emergency-directory-state" role="status" aria-live="polite" data-i18n="emergencyLoading">Loading emergency contacts…</p>
+        <div class="emergency-contact-grid" id="emergency-contact-list"></div>
+        <p class="emergency-note" data-i18n="emergencyNote">Contact official emergency services directly. Availability and response may vary by location; this directory does not guarantee service coverage.</p>
+      </section>
+    </dialog>
 
     <main id="home">
       <section class="intro-section">
@@ -109,23 +131,6 @@
           <a class="weather-link" href="https://dhm.gov.np/" target="_blank" rel="noopener noreferrer"><span data-i18n="visitDhm">Visit DHM website</span><span aria-hidden="true">↗</span></a>
           <p class="weather-note" data-i18n="weatherNote">Only timestamped, current observations are shown. No data does not mean no rain.</p>
         </aside>
-      </section>
-
-      <section class="emergency-section" id="emergency-support" aria-labelledby="emergency-title">
-        <div class="emergency-heading">
-          <div>
-            <p class="eyebrow" data-i18n="emergencyEyebrow">OFFICIAL EMERGENCY CONTACTS</p>
-            <h2 id="emergency-title" data-i18n="emergencyTitle">Emergency support</h2>
-            <p class="emergency-intro" data-i18n="emergencyIntro">Use these published numbers to contact the relevant official service directly.</p>
-          </div>
-          <a class="emergency-primary-call" href="tel:100" aria-label="Call Nepal Police at 100 / १०० मा नेपाल प्रहरीलाई फोन गर्नुहोस्">
-            <span data-i18n="emergencyCallPolice">Call Nepal Police</span>
-            <strong>100</strong>
-          </a>
-        </div>
-        <p class="emergency-directory-state" id="emergency-directory-state" role="status" aria-live="polite" data-i18n="emergencyLoading">Loading emergency contacts…</p>
-        <div class="emergency-contact-grid" id="emergency-contact-list"></div>
-        <p class="emergency-note" data-i18n="emergencyNote">Contact official emergency services directly. Availability and response may vary by location; this directory does not guarantee service coverage.</p>
       </section>
 
       <section class="monitor-card" aria-labelledby="monitor-title">
