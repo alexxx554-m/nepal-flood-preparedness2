@@ -935,9 +935,13 @@
     time.className = 'alert-time';
     if (station.observedAt) {
       time.dateTime = station.observedAt;
-      time.textContent = `${strings[language].issued}: ${displayTime(station.observedAt)}`;
+      const age = Date.now() - Date.parse(station.observedAt);
+      const staleLabel = age < 0 || age > staleAfterMs
+        ? `${strings[language].readingOutdated} · `
+        : '';
+      time.textContent = `${staleLabel}${strings[language].issued}: ${displayTime(station.observedAt)}`;
     } else {
-      time.textContent = strings[language].unknown;
+      time.textContent = strings[language].readingUnavailable;
     }
     card.append(level, copy, time);
     return card;

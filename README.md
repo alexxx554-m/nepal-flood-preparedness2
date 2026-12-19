@@ -18,7 +18,7 @@ River markers are classified only when an observation has a timestamp within 30 
 - **Below warning:** the reported level is under its DHM warning threshold. This does **not** mean the wider area is safe.
 - **Unknown:** reading, timestamp or thresholds are missing, invalid or stale. No risk status is inferred.
 
-Rainfall readings are displayed only when the station provides a timestamped value no older than 30 minutes. They are station observations, not weather forecasts. The DHM link remains available for official forecasts and bulletins. No data does not mean no rain or no flood risk.
+Rainfall readings are displayed only when the station provides a timestamped value no older than 30 minutes. River stations with stale or missing observations remain identifiable as unknown, and old observation times are explicitly labelled outdated; stale rainfall values are hidden. Times are generated from the source timestamps and the server clock, not a hardcoded calendar date. These are station observations, not weather forecasts. The DHM link remains available for official forecasts and bulletins. No data does not mean no rain or no flood risk.
 
 The 30-minute display cutoff is a conservative software default, not an official DHM freshness guarantee. Before operational use, verify station update frequency, coverage, threshold units, response schema, location labels, data terms and local-language interpretation with DHM and local disaster-management officials. This prototype is not an emergency service and does not provide authoritative safe-area boundaries.
 
