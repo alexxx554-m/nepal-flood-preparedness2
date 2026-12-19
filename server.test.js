@@ -63,7 +63,7 @@ test('health facilities open the hospital list in a separate dialog', () => {
   const hospitalDialog = html.indexOf('<dialog class="emergency-dialog hospital-dialog" id="hospital-dialog"');
   assert.notEqual(hospitalDialog, -1);
   assert.ok(hospitalDialog < mainStart);
-  assert.match(html, /id="open-hospital-dialog" data-i18n="hospitalNav"/);
+  assert.match(html, /<div class="directory-actions">\s*<button[^>]*id="open-emergency-dialog"[\s\S]*?<button[^>]*id="open-hospital-dialog" data-i18n="hospitalNav"/);
   assert.match(html, /id="close-hospital-dialog"/);
   assert.doesNotMatch(html, /href="#hospitals"/);
 });
