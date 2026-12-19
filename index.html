@@ -30,6 +30,7 @@
         <div class="directory-actions">
           <button type="button" class="emergency-open-button" id="open-emergency-dialog" data-i18n="emergencyLink">Emergency contacts</button>
           <button type="button" class="hospital-open-button" id="open-hospital-dialog" data-i18n="hospitalNav">Health Facilities</button>
+          <button type="button" class="community-open-button" id="open-community-dialog" data-i18n="communityNav">Community Reports</button>
         </div>
         <a class="nav-link" href="#prepare" data-i18n="prepareLink">Prepare</a>
         <a class="nav-link" href="#sources" data-i18n="sourcesLink">Information sources</a>
@@ -81,6 +82,63 @@
       </section>
     </dialog>
 
+    <dialog class="emergency-dialog community-dialog" id="community-dialog" aria-labelledby="community-title">
+      <section class="community-section">
+        <div class="community-heading">
+          <div>
+            <p class="eyebrow" data-i18n="communityEyebrow">COMMUNITY INCIDENT REPORTS</p>
+            <h2 id="community-title" data-i18n="communityTitle">Community Flood &amp; Incident Reporting</h2>
+            <p class="community-intro" data-i18n="communityIntro">Share a local incident to help neighbors. Reports are public and start as unverified.</p>
+          </div>
+          <button type="button" class="emergency-dialog-close" id="close-community-dialog" data-i18n="emergencyClose">Close</button>
+        </div>
+        <p class="community-disclaimer" data-i18n="communityDisclaimer">Community reports are not official DHM or BIPAD warnings. Contact local emergency services if anyone is in immediate danger.</p>
+        <form class="community-form" id="community-report-form">
+          <div class="community-form-grid">
+            <label for="reporter-name"><span data-i18n="reporterName">Reporter name (optional)</span><input id="reporter-name" name="reporterName" maxlength="80" autocomplete="name"></label>
+            <label for="incident-type"><span data-i18n="incidentType">Incident type</span>
+              <select id="incident-type" name="incidentType" required>
+                <option value="" data-i18n="incidentChoose">Choose an incident</option>
+                <option value="flooding" data-i18n="incidentFlooding">Local flooding</option>
+                <option value="rising-river" data-i18n="incidentRisingRiver">Rising river</option>
+                <option value="blocked-road" data-i18n="incidentBlockedRoad">Blocked road</option>
+                <option value="damaged-bridge" data-i18n="incidentDamagedBridge">Damaged bridge</option>
+                <option value="landslide" data-i18n="incidentLandslide">Landslide</option>
+                <option value="waterlogging" data-i18n="incidentWaterlogging">Waterlogging</option>
+                <option value="assistance-needed" data-i18n="incidentAssistance">Community needing assistance</option>
+              </select>
+            </label>
+            <label for="report-district"><span data-i18n="reportDistrict">District</span>
+              <select id="report-district" name="district" required>
+                <option value="" data-i18n="incidentChooseDistrict">Choose a district</option>
+              </select>
+            </label>
+            <label for="report-municipality"><span data-i18n="reportMunicipality">Municipality</span><input id="report-municipality" name="municipality" maxlength="100" required></label>
+            <label class="community-location-field" for="report-location"><span data-i18n="reportLocation">Exact location or landmark</span><input id="report-location" name="location" maxlength="200"></label>
+            <div class="community-pin-picker">
+              <button type="button" id="choose-report-pin" class="community-pin-button" data-i18n="chooseReportPin">Choose a pin on the map</button>
+              <span id="report-pin-status" role="status" aria-live="polite" data-i18n="reportPinOptional">A map pin is optional if you enter an exact location.</span>
+            </div>
+            <label for="report-incident-time"><span data-i18n="reportIncidentTime">Incident date and time</span><input id="report-incident-time" name="incidentAt" type="datetime-local" required></label>
+            <label class="community-description-field" for="report-description"><span data-i18n="reportDescription">Description</span><textarea id="report-description" name="description" rows="4" maxlength="1000" minlength="10" required></textarea></label>
+            <label class="community-photo-field" for="report-photo"><span data-i18n="reportPhoto">Photo (optional, JPEG or PNG; max 3 MB)</span><input id="report-photo" name="photo" type="file" accept="image/jpeg,image/png"></label>
+          </div>
+          <label class="report-honeypot" aria-hidden="true">Website<input id="report-website" name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="community-consent"><input id="report-consent" type="checkbox" required><span data-i18n="reportConsent">I understand this report may be displayed publicly with its location and photo.</span></label>
+          <div class="community-form-actions">
+            <p id="community-form-state" role="status" aria-live="polite" data-i18n="reportFormReady">Reports are stored by the Sajag Nepal server and marked Unverified.</p>
+            <button type="submit" class="community-submit-button" id="community-submit" data-i18n="submitReport">Submit report</button>
+          </div>
+        </form>
+        <div class="community-reports-heading">
+          <h3 data-i18n="communityRecent">Recent community reports</h3>
+          <button type="button" id="refresh-community-reports" class="community-refresh-button" data-i18n="refreshReports">Refresh</button>
+        </div>
+        <p id="community-reports-state" class="community-reports-state" role="status" aria-live="polite" data-i18n="reportsLoading">Loading community reports…</p>
+        <div id="community-report-list" class="community-report-list"></div>
+      </section>
+    </dialog>
+
     <main id="home">
       <section class="intro-section">
         <div class="intro-copy">
@@ -122,7 +180,8 @@
             <input id="map-district-search" type="search" list="district-search-options" autocomplete="off" placeholder="Type a district name">
             <datalist id="district-search-options"></datalist>
           </div>
-          <div id="district-map" role="application" aria-label="Map of Nepal showing district boundaries, rivers, river gauges and rainfall gauges"></div>
+          <div id="district-map" role="application" aria-label="Map of Nepal showing district boundaries, monitoring stations and unverified community incident pins"></div>
+          <p id="report-map-pick-help" class="report-map-pick-help" hidden data-i18n="reportPinInstructions">The report form is closed. Click the incident location on the map.</p>
           <div id="map-error" class="map-error" hidden data-i18n="mapError">The map could not load. Check your connection or open the map in OpenStreetMap.</div>
           <div class="map-legend">
             <span class="legend-item"><span class="legend-boundary" aria-hidden="true"></span><span data-i18n="legendDistricts">District boundaries</span></span>
@@ -131,6 +190,7 @@
             <span class="legend-item"><span class="legend-shape legend-rain-station" aria-hidden="true"></span><span data-i18n="legendRainStations">DHM rainfall gauges</span></span>
             <span class="legend-item"><span class="legend-shape legend-bipad-station" aria-hidden="true"></span><span data-i18n="legendBipadStations">BIPAD river gauges</span></span>
             <span class="legend-item"><span class="legend-pin legend-priority" aria-hidden="true"></span><span data-i18n="priorityLegend">Flood-affected locations (approximate area references)</span></span>
+            <span class="legend-item"><span class="legend-pin legend-community" aria-hidden="true"></span><span data-i18n="communityMapLegend">Unverified community report</span></span>
             <span class="legend-item"><span class="legend-pin legend-danger" aria-hidden="true"></span><span data-i18n="legendDanger">Danger reported</span></span>
             <span class="legend-item"><span class="legend-pin legend-warning" aria-hidden="true"></span><span data-i18n="legendWarning">Warning reported</span></span>
             <span class="legend-item"><span class="legend-pin legend-below" aria-hidden="true"></span><span data-i18n="legendBelow">Below published threshold</span></span>

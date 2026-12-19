@@ -45,7 +45,7 @@
     legendBelow: 'Below published threshold (not an area safety signal)',
     legendUnknown: 'Unavailable, stale or unclassified',
     legendBipad: 'BIPAD gauges (separate source)',
-    mapCaveat: 'Station colours reflect source-reported status only. Grey means missing, stale or unclassified data. River lines are OpenStreetMap features, not live readings. A below-threshold gauge does not mean the surrounding area is safe.',
+    mapCaveat: 'Station colours reflect source-reported status only. Grey means missing, stale or unclassified data. River lines are OpenStreetMap features, not live readings. A below-threshold gauge does not mean the surrounding area is safe. Community pins are unverified user reports, not official warnings.',
     mapWaiting: 'Waiting for official DHM river data…',
     prototypeConnected: 'Prototype — DHM station data connected. Not an emergency service.',
     mapUpdated: 'DHM station data received at {time}. Status is for monitored stations only.',
@@ -132,7 +132,7 @@
     legendBelow: 'प्रकाशित सीमाभन्दा तल (क्षेत्र सुरक्षित भन्ने होइन)',
     legendUnknown: 'उपलब्ध छैन, पुरानो वा वर्गीकरण नभएको',
     legendBipad: 'BIPAD मापन केन्द्र (अलग स्रोत)',
-    mapCaveat: 'मापन केन्द्रको रङ स्रोतले दिएको स्थितिमा मात्र आधारित छ। खैरो रङको अर्थ तथ्याङ्क छैन, पुरानो छ वा वर्गीकरण भएको छैन। नदी रेखा OpenStreetMap का विवरण हुन्, प्रत्यक्ष मापन होइनन्। सीमा तलको मापनले आसपासको क्षेत्र सुरक्षित छ भन्ने जनाउँदैन।',
+    mapCaveat: 'मापन केन्द्रको रङ स्रोतले दिएको स्थितिमा मात्र आधारित छ। खैरो रङको अर्थ तथ्याङ्क छैन, पुरानो छ वा वर्गीकरण भएको छैन। नदी रेखा OpenStreetMap का विवरण हुन्, प्रत्यक्ष मापन होइनन्। सीमा तलको मापनले आसपासको क्षेत्र सुरक्षित छ भन्ने जनाउँदैन। समुदायका नक्सा पिन अपुष्ट प्रयोगकर्ता प्रतिवेदन हुन्, आधिकारिक चेतावनी होइनन्।',
     mapWaiting: 'आधिकारिक DHM नदी तथ्याङ्कको प्रतीक्षामा…',
     prototypeConnected: 'प्रोटोटाइप — DHM केन्द्रको तथ्याङ्क जोडिएको छ। यो आपत्कालीन सेवा होइन।',
     mapUpdated: 'DHM केन्द्रको तथ्याङ्क {time} मा प्राप्त भयो। स्थिति मापन केन्द्रमा मात्र लागू हुन्छ।',
@@ -409,6 +409,126 @@
     alertNotificationBody: '{name} · {district} · {reading} · {source}',
     notificationRequestFailed: 'नोटिफिकेसन अनुमति माग्न सकिएन।'
   });
+  Object.assign(strings.en, {
+    communityNav: 'Community Reports',
+    communityMapLegend: 'Unverified community report',
+    communityEyebrow: 'COMMUNITY INCIDENT REPORTS',
+    communityTitle: 'Community Flood & Incident Reporting',
+    communityIntro: 'Share a local incident to help neighbors. Reports are public and start as unverified.',
+    communityDisclaimer: 'Community reports are not official DHM or BIPAD warnings. Contact local emergency services if anyone is in immediate danger.',
+    reporterName: 'Reporter name (optional)',
+    incidentType: 'Incident type',
+    incidentChoose: 'Choose an incident',
+    incidentFlooding: 'Local flooding',
+    incidentRisingRiver: 'Rising river',
+    incidentBlockedRoad: 'Blocked road',
+    incidentDamagedBridge: 'Damaged bridge',
+    incidentLandslide: 'Landslide',
+    incidentWaterlogging: 'Waterlogging',
+    incidentAssistance: 'Community needing assistance',
+    reportDistrict: 'District',
+    incidentChooseDistrict: 'Choose a district',
+    reportMunicipality: 'Municipality',
+    reportLocation: 'Exact location or landmark',
+    chooseReportPin: 'Choose a pin on the map',
+    reportPinOptional: 'A map pin is optional if you enter an exact location.',
+    reportPinInstructions: 'The report form is closed. Click the incident location on the map.',
+    reportPinSet: 'Map pin selected: {coordinates}',
+    reportIncidentTime: 'Incident date and time',
+    reportDescription: 'Description',
+    reportPhoto: 'Photo (optional, JPEG or PNG; max 3 MB)',
+    reportConsent: 'I understand this report may be displayed publicly with its location and photo.',
+    reportFormReady: 'Reports are stored by the Sajag Nepal server and marked Unverified.',
+    submitReport: 'Submit report',
+    communityRecent: 'Recent community reports',
+    refreshReports: 'Refresh',
+    reportsLoading: 'Loading community reports…',
+    reportsEmpty: 'No community reports have been submitted yet.',
+    reportsUnavailable: 'Community reports could not be loaded. Please try again.',
+    reportSubmitting: 'Submitting report…',
+    reportSubmitted: 'Report submitted and marked Unverified.',
+    reportSubmitError: 'The report could not be submitted. Please check the form and try again.',
+    reportRateLimited: 'Too many reports from this connection. Please try again later.',
+    reportStorageFull: 'Community report storage is full. Please try again later.',
+    reportPhotoInvalid: 'Choose a JPEG or PNG image no larger than 3 MB.',
+    reportPhotoTooLarge: 'The selected photo is larger than 3 MB.',
+    reportLocationRequired: 'Enter an exact location or choose a map pin.',
+    reportPinLabel: 'Select location',
+    reportCoordinates: 'Map pin: {coordinates}',
+    reportBy: 'Reported by {name}',
+    reportUnknownReporter: 'Community member',
+    reportStatusUnverified: 'Unverified',
+    reportStatusUnderReview: 'Under Review',
+    reportStatusVerified: 'Verified',
+    reportStatusNote: 'Community-submitted report · not an official warning',
+    incidentTypeFloodingLabel: 'Local flooding',
+    incidentTypeRisingRiverLabel: 'Rising river',
+    incidentTypeBlockedRoadLabel: 'Blocked road',
+    incidentTypeDamagedBridgeLabel: 'Damaged bridge',
+    incidentTypeLandslideLabel: 'Landslide',
+    incidentTypeWaterloggingLabel: 'Waterlogging',
+    incidentTypeAssistanceNeededLabel: 'Assistance needed'
+  });
+  Object.assign(strings.ne, {
+    communityNav: 'समुदायका प्रतिवेदन',
+    communityMapLegend: 'अपुष्ट समुदाय प्रतिवेदन',
+    communityEyebrow: 'समुदायका घटना प्रतिवेदन',
+    communityTitle: 'समुदायको बाढी तथा घटना प्रतिवेदन',
+    communityIntro: 'छिमेकीलाई जानकारी दिन स्थानीय घटना साझा गर्नुहोस्। प्रतिवेदन सार्वजनिक हुन्छन् र सुरुमा अपुष्ट हुन्छन्।',
+    communityDisclaimer: 'समुदायका प्रतिवेदन आधिकारिक DHM वा BIPAD चेतावनी होइनन्। कसैलाई तत्काल खतरा भए स्थानीय आपत्कालीन सेवामा सम्पर्क गर्नुहोस्।',
+    reporterName: 'प्रतिवेदकको नाम (वैकल्पिक)',
+    incidentType: 'घटनाको प्रकार',
+    incidentChoose: 'घटना छान्नुहोस्',
+    incidentFlooding: 'स्थानीय बाढी',
+    incidentRisingRiver: 'नदीको सतह बढ्दै',
+    incidentBlockedRoad: 'सडक अवरुद्ध',
+    incidentDamagedBridge: 'पुलमा क्षति',
+    incidentLandslide: 'पहिरो',
+    incidentWaterlogging: 'पानी जमेको',
+    incidentAssistance: 'सहयोग आवश्यक भएको समुदाय',
+    reportDistrict: 'जिल्ला',
+    incidentChooseDistrict: 'जिल्ला छान्नुहोस्',
+    reportMunicipality: 'नगरपालिका/गाउँपालिका',
+    reportLocation: 'ठ्याक्कै स्थान वा चिन्ह',
+    chooseReportPin: 'नक्सामा स्थान छान्नुहोस्',
+    reportPinOptional: 'ठ्याक्कै स्थान लेखेमा नक्साको पिन वैकल्पिक हुन्छ।',
+    reportPinInstructions: 'प्रतिवेदन फाराम बन्द गरिएको छ। नक्सामा घटनास्थल छान्नुहोस्।',
+    reportPinSet: 'नक्सामा स्थान छानियो: {coordinates}',
+    reportIncidentTime: 'घटना भएको मिति र समय',
+    reportDescription: 'विवरण',
+    reportPhoto: 'तस्बिर (वैकल्पिक, JPEG वा PNG; अधिकतम ३ MB)',
+    reportConsent: 'यो प्रतिवेदन स्थान र तस्बिरसहित सार्वजनिक देखिन सक्छ भन्ने म बुझ्छु।',
+    reportFormReady: 'प्रतिवेदन Sajag Nepal सर्भरमा सुरक्षित हुन्छ र अपुष्ट रूपमा चिन्हित हुन्छ।',
+    submitReport: 'प्रतिवेदन पठाउनुहोस्',
+    communityRecent: 'हालसालैका समुदायका प्रतिवेदन',
+    refreshReports: 'पुनः लोड गर्नुहोस्',
+    reportsLoading: 'समुदायका प्रतिवेदन लोड हुँदैछन्…',
+    reportsEmpty: 'अहिलेसम्म कुनै समुदाय प्रतिवेदन पठाइएको छैन।',
+    reportsUnavailable: 'समुदायका प्रतिवेदन लोड गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्।',
+    reportSubmitting: 'प्रतिवेदन पठाउँदै…',
+    reportSubmitted: 'प्रतिवेदन पठाइयो र अपुष्ट रूपमा चिन्हित गरियो।',
+    reportSubmitError: 'प्रतिवेदन पठाउन सकिएन। फाराम जाँचेर पुनः प्रयास गर्नुहोस्।',
+    reportRateLimited: 'यो जडानबाट धेरै प्रतिवेदन पठाइएको छ। कृपया पछि पुनः प्रयास गर्नुहोस्।',
+    reportStorageFull: 'समुदाय प्रतिवेदन भण्डारण भरिएको छ। कृपया पछि पुनः प्रयास गर्नुहोस्।',
+    reportPhotoInvalid: '३ MB भन्दा सानो JPEG वा PNG तस्बिर छान्नुहोस्।',
+    reportPhotoTooLarge: 'छानिएको तस्बिर ३ MB भन्दा ठूलो छ।',
+    reportLocationRequired: 'ठ्याक्कै स्थान लेख्नुहोस् वा नक्सामा स्थान छान्नुहोस्।',
+    reportPinLabel: 'स्थान छान्नुहोस्',
+    reportCoordinates: 'नक्साको स्थान: {coordinates}',
+    reportBy: '{name} द्वारा प्रतिवेदित',
+    reportUnknownReporter: 'समुदायका सदस्य',
+    reportStatusUnverified: 'अपुष्ट',
+    reportStatusUnderReview: 'समीक्षामा',
+    reportStatusVerified: 'पुष्टि भएको',
+    reportStatusNote: 'समुदायबाट पठाइएको प्रतिवेदन · आधिकारिक चेतावनी होइन',
+    incidentTypeFloodingLabel: 'स्थानीय बाढी',
+    incidentTypeRisingRiverLabel: 'नदीको सतह बढ्दै',
+    incidentTypeBlockedRoadLabel: 'सडक अवरुद्ध',
+    incidentTypeDamagedBridgeLabel: 'पुलमा क्षति',
+    incidentTypeLandslideLabel: 'पहिरो',
+    incidentTypeWaterloggingLabel: 'पानी जमेको',
+    incidentTypeAssistanceNeededLabel: 'सहयोग आवश्यक'
+  });
   const districtsNe = {
     Achham: 'अछाम', Arghakhanchi: 'अर्घाखाँची', Baglung: 'बागलुङ', Baitadi: 'बैतडी',
     Bajhang: 'बझाङ', Bajura: 'बाजुरा', Banke: 'बाँके', Bara: 'बारा',
@@ -478,6 +598,15 @@
   let riverStationLayer = null;
   let rainfallStationLayer = null;
   let bipadRiverLayer = null;
+  let communityReportLayer = null;
+  let reportPinMarker = null;
+  let communityReports = [];
+  let communityReportsFailed = false;
+  let communityReportRequestId = 0;
+  let communityFormStateKey = 'reportFormReady';
+  let reportPinPicking = false;
+  let closingCommunityDialogForPin = false;
+  let selectedReportPin = null;
   const $ = (selector) => document.querySelector(selector);
   let emergencyContacts = null;
   let emergencyContactsFailed = false;
@@ -505,6 +634,16 @@
       const value = strings[language][element.dataset.i18n];
       if (value !== undefined) element.innerHTML = value;
     });
+    updateReportDistrictOptions();
+    setCommunityFormState(communityFormStateKey);
+    if (selectedReportPin) {
+      const coordinates = `${selectedReportPin.latitude.toFixed(5)}, ${selectedReportPin.longitude.toFixed(5)}`;
+      $('#report-pin-status').textContent = strings[language].reportPinSet.replace('{coordinates}', coordinates);
+    } else if (!reportPinPicking) {
+      $('#report-pin-status').textContent = strings[language].reportPinOptional;
+    }
+    renderCommunityReports();
+    renderCommunityMapMarkers();
     document.querySelectorAll('[data-language]').forEach((button) => {
       const active = button.dataset.language === language;
       button.classList.toggle('is-active', active);
@@ -710,6 +849,252 @@
     }
   }
 
+  function reportTypeLabel(type) {
+    const key = {
+      flooding: 'incidentTypeFloodingLabel',
+      'rising-river': 'incidentTypeRisingRiverLabel',
+      'blocked-road': 'incidentTypeBlockedRoadLabel',
+      'damaged-bridge': 'incidentTypeDamagedBridgeLabel',
+      landslide: 'incidentTypeLandslideLabel',
+      waterlogging: 'incidentTypeWaterloggingLabel',
+      'assistance-needed': 'incidentTypeAssistanceNeededLabel'
+    }[type];
+    return key ? strings[language][key] : type;
+  }
+
+  function reportStatusLabel(status) {
+    const key = {
+      unverified: 'reportStatusUnverified',
+      'under-review': 'reportStatusUnderReview',
+      verified: 'reportStatusVerified'
+    }[status] || 'reportStatusUnverified';
+    return strings[language][key];
+  }
+
+  function setCommunityFormState(key) {
+    communityFormStateKey = key;
+    $('#community-form-state').textContent = strings[language][key];
+  }
+
+  function communityReportError(key) {
+    return Object.assign(new Error(strings[language][key]), { translationKey: key });
+  }
+
+  function renderCommunityReports() {
+    const list = $('#community-report-list');
+    const state = $('#community-reports-state');
+    if (!list || !state) return;
+    list.replaceChildren();
+    if (communityReportsFailed) {
+      state.textContent = strings[language].reportsUnavailable;
+      return;
+    }
+    if (!communityReports.length) {
+      state.textContent = strings[language].reportsEmpty;
+      return;
+    }
+    state.textContent = '';
+    communityReports.forEach((report) => {
+      const card = document.createElement('article');
+      card.className = 'community-report-card';
+      const heading = document.createElement('div');
+      heading.className = 'community-report-card-heading';
+      const title = document.createElement('h4');
+      title.textContent = reportTypeLabel(report.incidentType);
+      const status = document.createElement('span');
+      status.className = `community-report-status ${report.status === 'verified' ? 'verified' : report.status === 'under-review' ? 'under-review' : 'unverified'}`;
+      status.textContent = reportStatusLabel(report.status);
+      heading.append(title, status);
+
+      const area = document.createElement('p');
+      area.className = 'community-report-area';
+      const district = language === 'ne' && districtsNe[report.district]
+        ? districtsNe[report.district]
+        : report.district;
+      area.textContent = `${report.municipality}, ${district}`;
+
+      const description = document.createElement('p');
+      description.className = 'community-report-description';
+      description.textContent = report.description;
+
+      const locationText = report.location ||
+        (Number.isFinite(report.latitude) && Number.isFinite(report.longitude)
+          ? strings[language].reportCoordinates.replace(
+            '{coordinates}',
+            `${report.latitude.toFixed(5)}, ${report.longitude.toFixed(5)}`
+          )
+          : '');
+      const location = document.createElement('p');
+      location.className = 'community-report-location';
+      location.textContent = locationText;
+
+      const reporter = document.createElement('p');
+      reporter.className = 'community-report-byline';
+      reporter.textContent = strings[language].reportBy.replace(
+        '{name}',
+        report.reporterName || strings[language].reportUnknownReporter
+      );
+
+      const time = document.createElement('time');
+      time.className = 'community-report-time';
+      time.dateTime = report.incidentAt;
+      time.textContent = new Date(report.incidentAt).toLocaleString(language === 'ne' ? 'ne-NP' : 'en-NP');
+
+      const statusNote = document.createElement('p');
+      statusNote.className = 'community-report-note';
+      statusNote.textContent = strings[language].reportStatusNote;
+      card.append(heading, area, description);
+      if (locationText) card.append(location);
+      card.append(reporter, time, statusNote);
+      if (typeof report.photoUrl === 'string') {
+        const image = document.createElement('img');
+        image.className = 'community-report-photo';
+        image.src = report.photoUrl;
+        image.alt = strings[language].reportPhoto;
+        image.loading = 'lazy';
+        card.append(image);
+      }
+      list.append(card);
+    });
+  }
+
+  function renderCommunityMapMarkers() {
+    if (!districtMap || !communityReportLayer || !window.L) return;
+    communityReportLayer.clearLayers();
+    communityReports.forEach((report) => {
+      if (!Number.isFinite(report.latitude) || !Number.isFinite(report.longitude)) return;
+      const marker = window.L.circleMarker([report.latitude, report.longitude], {
+        radius: 7,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#805b8f',
+        fillOpacity: 0.95
+      }).addTo(communityReportLayer);
+      const popup = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = reportTypeLabel(report.incidentType);
+      const area = document.createElement('p');
+      const district = language === 'ne' && districtsNe[report.district]
+        ? districtsNe[report.district]
+        : report.district;
+      area.textContent = `${report.municipality}, ${district}`;
+      const details = document.createElement('p');
+      details.textContent = report.description;
+      const status = document.createElement('small');
+      status.textContent = strings[language].reportStatusNote;
+      popup.append(title, area, details, status);
+      marker.bindPopup(popup);
+    });
+  }
+
+  async function loadCommunityReports() {
+    const requestId = ++communityReportRequestId;
+    const state = $('#community-reports-state');
+    state.textContent = strings[language].reportsLoading;
+    try {
+      const response = await fetch('/api/community-reports', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Community reports returned HTTP ${response.status}`);
+      const payload = await response.json();
+      if (!Array.isArray(payload.reports) || payload.reports.some((report) =>
+        !report || typeof report.id !== 'string' ||
+        typeof report.incidentType !== 'string' ||
+        typeof report.district !== 'string' ||
+        typeof report.description !== 'string' ||
+        typeof report.status !== 'string'
+      )) throw new Error('Community report response did not match the expected format');
+      if (requestId !== communityReportRequestId) return;
+      communityReports = payload.reports;
+      communityReportsFailed = false;
+      renderCommunityReports();
+      renderCommunityMapMarkers();
+    } catch (error) {
+      if (requestId !== communityReportRequestId) return;
+      communityReportsFailed = true;
+      console.error('Unable to load community reports:', error);
+      renderCommunityReports();
+    }
+  }
+
+  function setDefaultIncidentTime() {
+    const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    $('#report-incident-time').value = localDate.toISOString().slice(0, 16);
+  }
+
+  async function submitCommunityReport(event) {
+    event.preventDefault();
+    const form = $('#community-report-form');
+    if (!form.reportValidity()) return;
+    const location = $('#report-location').value.trim();
+    if (!location && !selectedReportPin) {
+      setCommunityFormState('reportLocationRequired');
+      $('#report-location').focus();
+      return;
+    }
+    const photoFile = $('#report-photo').files[0];
+    if (photoFile && (photoFile.size > 3 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(photoFile.type))) {
+      setCommunityFormState(photoFile.size > 3 * 1024 * 1024 ? 'reportPhotoTooLarge' : 'reportPhotoInvalid');
+      return;
+    }
+    const submitButton = $('#community-submit');
+    submitButton.disabled = true;
+    setCommunityFormState('reportSubmitting');
+    try {
+      let photoData = null;
+      if (photoFile) {
+        const bytes = new Uint8Array(await photoFile.arrayBuffer());
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+        }
+        photoData = btoa(binary);
+      }
+      const response = await fetch('/api/community-reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reporterName: $('#reporter-name').value,
+          incidentType: $('#incident-type').value,
+          district: $('#report-district').value,
+          municipality: $('#report-municipality').value,
+          location,
+          description: $('#report-description').value,
+          incidentAt: new Date($('#report-incident-time').value).toISOString(),
+          latitude: selectedReportPin?.latitude ?? null,
+          longitude: selectedReportPin?.longitude ?? null,
+          photoData,
+          website: $('#report-website').value,
+          consent: $('#report-consent').checked
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        if (response.status === 429) throw communityReportError('reportRateLimited');
+        if (response.status === 507) throw communityReportError('reportStorageFull');
+        if (result.error === 'invalid_photo') throw communityReportError('reportPhotoInvalid');
+        throw communityReportError('reportSubmitError');
+      }
+      communityReportRequestId += 1;
+      communityReports = [result.report, ...communityReports.filter((report) => report.id !== result.report.id)];
+      communityReportsFailed = false;
+      form.reset();
+      selectedReportPin = null;
+      reportPinPicking = false;
+      $('#report-map-pick-help').hidden = true;
+      if (reportPinMarker) reportPinMarker.remove();
+      reportPinMarker = null;
+      $('#report-pin-status').textContent = strings[language].reportPinOptional;
+      setDefaultIncidentTime();
+      renderCommunityReports();
+      renderCommunityMapMarkers();
+      setCommunityFormState('reportSubmitted');
+    } catch (error) {
+      console.error('Unable to submit community report:', error);
+      setCommunityFormState(error.translationKey || 'reportSubmitError');
+    } finally {
+      submitButton.disabled = false;
+    }
+  }
+
   function fitMapToSelection() {
     if (!districtMap) return;
     const selection = $('#district').value;
@@ -779,6 +1164,7 @@
       riverStationLayer = window.L.layerGroup().addTo(districtMap);
       rainfallStationLayer = window.L.layerGroup().addTo(districtMap);
       bipadRiverLayer = window.L.layerGroup().addTo(districtMap);
+      communityReportLayer = window.L.layerGroup().addTo(districtMap);
       for (const location of priorityLocations) {
         const districtLabel = language === 'ne' ? districtsNe[location.district] : location.district;
         const name = language === 'ne' ? location.nameNe : location.name;
@@ -791,14 +1177,29 @@
         }).addTo(priorityLayer);
         marker.bindTooltip(name, { direction: 'top', offset: [0, -7] });
         marker.bindPopup(`<strong>${name}</strong><br>${districtLabel}<br>${strings[language].priorityDisclaimer}`);
-        marker.on('click', () => selectDistrict(location.district));
+        marker.on('click', () => {
+          if (!reportPinPicking) selectDistrict(location.district);
+        });
         priorityMarkers.push({ marker, location });
       }
       districtMap.on('tileerror', () => {
         if (!districtMap._tilesLoaded) $('#map-error').hidden = false;
       });
+      districtMap.on('click', (event) => {
+        if (!reportPinPicking) return;
+        reportPinPicking = false;
+        const { lat, lng } = event.latlng;
+        selectedReportPin = { latitude: lat, longitude: lng };
+        if (reportPinMarker) reportPinMarker.remove();
+        reportPinMarker = window.L.marker(event.latlng).addTo(districtMap);
+        $('#report-map-pick-help').hidden = true;
+        const coordinates = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        $('#report-pin-status').textContent = strings[language].reportPinSet.replace('{coordinates}', coordinates);
+        $('#community-dialog').showModal();
+      });
       window.setTimeout(() => districtMap && districtMap.invalidateSize(), 0);
       updateMapLabels();
+      renderCommunityMapMarkers();
     } catch (error) {
       $('#map-error').hidden = false;
       console.error('Unable to initialize the district map:', error);
@@ -850,7 +1251,9 @@
           districtBoundaryLayers.set(district, layer);
           const label = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
           layer.bindTooltip(label, { sticky: true, direction: 'auto' });
-          layer.on('click', () => selectDistrict(district));
+          layer.on('click', () => {
+            if (!reportPinPicking) selectDistrict(district);
+          });
         }
       }).addTo(districtMap);
       updateDistrictOptions([
@@ -1055,6 +1458,25 @@
         ? language === 'ne' && districtsNe[district] ? districtsNe[district] : previous
         : '';
     }
+    updateReportDistrictOptions();
+  }
+
+  function updateReportDistrictOptions() {
+    const select = $('#report-district');
+    if (!select) return;
+    const previous = select.value;
+    const districts = [...new Set(districtFeatures.map((feature) =>
+      displayDistrictName(feature.properties.district)
+    ))].sort((left, right) => left.localeCompare(right));
+    select.replaceChildren(new Option(strings[language].incidentChooseDistrict, ''));
+    districts.forEach((district) => {
+      const option = new Option(
+        language === 'ne' && districtsNe[district] ? districtsNe[district] : district,
+        district
+      );
+      select.add(option);
+    });
+    if (districts.includes(previous)) select.value = previous;
   }
 
   function markerColor(status) {
@@ -1909,6 +2331,50 @@
   $('#hospital-dialog').addEventListener('click', (event) => {
     if (event.target === $('#hospital-dialog')) $('#hospital-dialog').close();
   });
+  $('#open-community-dialog').addEventListener('click', () => {
+    $('#community-dialog').showModal();
+    loadCommunityReports();
+  });
+  $('#close-community-dialog').addEventListener('click', () => $('#community-dialog').close());
+  $('#community-dialog').addEventListener('click', (event) => {
+    if (event.target === $('#community-dialog')) $('#community-dialog').close();
+  });
+  $('#community-dialog').addEventListener('close', () => {
+    if (closingCommunityDialogForPin) {
+      closingCommunityDialogForPin = false;
+      return;
+    }
+    if (selectedReportPin) {
+      selectedReportPin = null;
+      if (reportPinMarker) reportPinMarker.remove();
+      reportPinMarker = null;
+      $('#report-pin-status').textContent = strings[language].reportPinOptional;
+    }
+    if (reportPinPicking) {
+      reportPinPicking = false;
+      $('#report-map-pick-help').hidden = true;
+    }
+  });
+  $('#community-report-form').addEventListener('submit', submitCommunityReport);
+  $('#refresh-community-reports').addEventListener('click', loadCommunityReports);
+  $('#report-photo').addEventListener('change', () => {
+    const file = $('#report-photo').files[0];
+    if (file && file.size > 3 * 1024 * 1024) {
+      setCommunityFormState('reportPhotoTooLarge');
+    }
+  });
+  $('#choose-report-pin').addEventListener('click', () => {
+    if (!districtMap) {
+      setCommunityFormState('mapError');
+      return;
+    }
+    closingCommunityDialogForPin = true;
+    $('#community-dialog').close();
+    reportPinPicking = true;
+    $('#report-map-pick-help').hidden = false;
+    $('#district-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => districtMap && districtMap.invalidateSize(), 200);
+  });
   $('#refresh-button').addEventListener('click', checkMonitoring);
   $('#district').addEventListener('change', () => {
     const selected = $('#district').value;
@@ -1937,8 +2403,10 @@
   });
   updateDistrictOptions([]);
   applyLanguage(language);
+  setDefaultIncidentTime();
   loadEmergencyContacts();
   loadHospitals();
+  loadCommunityReports();
   initializeMap();
   loadDistrictBoundaries();
   checkMonitoring();

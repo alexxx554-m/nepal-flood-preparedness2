@@ -1,10 +1,22 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const ROOT = __dirname;
+const COMMUNITY_DATA_DIR = path.resolve(
+  process.env.SAJAG_DATA_DIR || path.join(ROOT, '.community-data')
+);
+const COMMUNITY_REPORTS_FILE = path.join(COMMUNITY_DATA_DIR, 'reports.json');
 const PORT = Number(process.env.PORT) || 8000;
 const MAX_RESPONSE_BYTES = 3 * 1024 * 1024;
+const MAX_COMMUNITY_BODY_BYTES = 5 * 1024 * 1024;
+const MAX_COMMUNITY_PHOTO_BYTES = 3 * 1024 * 1024;
+const MAX_COMMUNITY_PHOTO_STORAGE_BYTES = 128 * 1024 * 1024;
+const MAX_COMMUNITY_REPORTS = 5000;
+const COMMUNITY_RATE_WINDOW_MS = 60 * 60 * 1000;
+const COMMUNITY_RATE_LIMIT = 5;
+const COMMUNITY_GLOBAL_RATE_LIMIT = 100;
 const MAX_OBSERVATION_AGE_MS = 30 * 60 * 1000;
 const MAX_ALERT_AGE_MS = 24 * 60 * 60 * 1000;
 const DHM_GAUGE_URL = 'https://dhm.gov.np/home/getAPIData/3';
@@ -38,6 +50,300 @@ for (const [alias, name] of [
   ['Nawalparasi East', 'East Nawalparasi'],
   ['Nawalparasi West', 'West Nawalparasi']
 ]) districtNamesByKey.set(districtKey(alias), name);
+
+const incidentTypes = new Set([
+  'flooding',
+  'rising-river',
+  'blocked-road',
+  'damaged-bridge',
+  'landslide',
+  'waterlogging',
+  'assistance-needed'
+]);
+const communitySubmissionsByAddress = new Map();
+const communitySubmissionTimes = [];
+let communityWriteQueue = Promise.resolve();
+
+function isWithinDirectory(directory, filePath) {
+  const relative = path.relative(directory, filePath);
+  return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+}
+
+function readRequestJson(request, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    request.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(Object.assign(new Error('Request body is too large'), { statusCode: 413 }));
+        request.resume();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    request.on('end', () => {
+      if (size > maxBytes) return;
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+      } catch {
+        reject(Object.assign(new Error('Request body must be valid JSON'), { statusCode: 400 }));
+      }
+    });
+    request.on('error', reject);
+    request.on('aborted', () => reject(Object.assign(new Error('Request was interrupted'), { statusCode: 400 })));
+  });
+}
+
+function cleanText(value, maxLength) {
+  if (typeof value !== 'string') return '';
+  return value.trim().replace(/\s+/g, ' ').slice(0, maxLength);
+}
+
+function sanitizeJpeg(image) {
+  if (image.length < 4 || image[0] !== 0xff || image[1] !== 0xd8) return null;
+  const parts = [image.subarray(0, 2)];
+  let offset = 2;
+  let foundEnd = false;
+  let foundScan = false;
+  let foundDimensions = false;
+  while (offset < image.length) {
+    const start = offset;
+    if (image[offset] !== 0xff) return null;
+    while (offset < image.length && image[offset] === 0xff) offset += 1;
+    if (offset >= image.length) return null;
+    const marker = image[offset];
+    offset += 1;
+    if (marker === 0xd9) {
+      parts.push(image.subarray(start, offset));
+      foundEnd = true;
+      break;
+    }
+    if (marker === 0xda) {
+      if (offset + 2 > image.length) return null;
+      const length = image.readUInt16BE(offset);
+      if (length < 2 || offset + length > image.length) return null;
+      const scan = image.subarray(start);
+      const endMarker = scan.lastIndexOf(Buffer.from([0xff, 0xd9]));
+      if (endMarker < 0) return null;
+      parts.push(scan.subarray(0, endMarker), scan.subarray(endMarker, endMarker + 2));
+      foundScan = true;
+      foundEnd = true;
+      break;
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      parts.push(image.subarray(start, offset));
+      continue;
+    }
+    if (offset + 2 > image.length) return null;
+    const length = image.readUInt16BE(offset);
+    const end = offset + length;
+    if (length < 2 || end > image.length) return null;
+    if ([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf].includes(marker)) {
+      if (length < 7) return null;
+      const height = image.readUInt16BE(offset + 3);
+      const width = image.readUInt16BE(offset + 5);
+      if (!width || !height || width > 10000 || height > 10000 || width * height > 20000000) return null;
+      foundDimensions = true;
+    }
+    if (![0xe1, 0xed, 0xfe].includes(marker)) parts.push(image.subarray(start, end));
+    offset = end;
+  }
+  if (!foundEnd || !foundScan || !foundDimensions) return null;
+  return { data: Buffer.concat(parts), contentType: 'image/jpeg', extension: 'jpg' };
+}
+
+function sanitizePng(image) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (image.length < 20 || !image.subarray(0, 8).equals(signature)) return null;
+  const safeChunks = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'pHYs', 'bKGD', 'sBIT']);
+  const parts = [image.subarray(0, 8)];
+  let offset = 8;
+  let foundHeader = false;
+  let foundData = false;
+  let foundEnd = false;
+  while (offset + 12 <= image.length) {
+    const length = image.readUInt32BE(offset);
+    const end = offset + length + 12;
+    if (length > MAX_COMMUNITY_PHOTO_BYTES || end > image.length) return null;
+    const type = image.toString('ascii', offset + 4, offset + 8);
+    if (!/^[A-Za-z]{4}$/.test(type)) return null;
+    if ((offset === 8 && type !== 'IHDR') || (type === 'IHDR' && offset !== 8)) return null;
+    if (type === 'IHDR') {
+      if (foundHeader || length !== 13) return null;
+      const width = image.readUInt32BE(offset + 8);
+      const height = image.readUInt32BE(offset + 12);
+      if (!width || !height || width > 10000 || height > 10000 || width * height > 20000000) return null;
+      foundHeader = true;
+    }
+    if (type === 'IDAT') foundData = true;
+    if (type === 'IEND') {
+      if (length !== 0 || end !== image.length) return null;
+      foundEnd = true;
+    }
+    if (safeChunks.has(type)) parts.push(image.subarray(offset, end));
+    offset = end;
+    if (foundEnd) break;
+  }
+  if (!foundHeader || !foundData || !foundEnd || offset !== image.length) return null;
+  return { data: Buffer.concat(parts), contentType: 'image/png', extension: 'png' };
+}
+
+function sanitizeCommunityPhoto(value) {
+  if (typeof value !== 'string' || value.length > Math.ceil(MAX_COMMUNITY_PHOTO_BYTES * 4 / 3) + 8) {
+    return null;
+  }
+  const base64 = value.replace(/^data:image\/(?:jpeg|png);base64,/i, '');
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)) return null;
+  const image = Buffer.from(base64, 'base64');
+  if (!image.length || image.length > MAX_COMMUNITY_PHOTO_BYTES || image.toString('base64') !== base64) return null;
+  return sanitizeJpeg(image) || sanitizePng(image);
+}
+
+function pointInRing(longitude, latitude, ring) {
+  let inside = false;
+  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index, index += 1) {
+    const [x1, y1] = ring[previous];
+    const [x2, y2] = ring[index];
+    const cross = (latitude - y1) * (x2 - x1) - (longitude - x1) * (y2 - y1);
+    if (Math.abs(cross) < 1e-10 &&
+        longitude >= Math.min(x1, x2) - 1e-10 && longitude <= Math.max(x1, x2) + 1e-10 &&
+        latitude >= Math.min(y1, y2) - 1e-10 && latitude <= Math.max(y1, y2) + 1e-10) return true;
+    if ((y1 > latitude) !== (y2 > latitude) &&
+        longitude < ((x2 - x1) * (latitude - y1)) / (y2 - y1) + x1) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function isWithinNepal(latitude, longitude) {
+  return DISTRICT_FEATURES.some((feature) => {
+    const polygons = feature.geometry.type === 'Polygon'
+      ? [feature.geometry.coordinates]
+      : feature.geometry.coordinates;
+    return polygons.some(([outer, ...holes]) =>
+      pointInRing(longitude, latitude, outer) &&
+      !holes.some((hole) => pointInRing(longitude, latitude, hole))
+    );
+  });
+}
+
+function validateCommunityReport(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'invalid_report' };
+  if (cleanText(body.website, 200)) return { error: 'spam_detected' };
+  const textLimits = [
+    ['reporterName', 80],
+    ['municipality', 100],
+    ['location', 200],
+    ['description', 1000]
+  ];
+  if (textLimits.some(([field, maxLength]) =>
+    body[field] !== undefined && body[field] !== null &&
+    (typeof body[field] !== 'string' || body[field].trim().length > maxLength)
+  )) return { error: 'invalid_report' };
+  const reporterName = cleanText(body.reporterName, 80);
+  const incidentType = typeof body.incidentType === 'string' ? body.incidentType : '';
+  const district = districtNamesByKey.get(districtKey(body.district));
+  const municipality = cleanText(body.municipality, 100);
+  const location = cleanText(body.location, 200);
+  const description = cleanText(body.description, 1000);
+  const incidentTime = typeof body.incidentAt === 'string' ? Date.parse(body.incidentAt) : NaN;
+  const hasLatitude = body.latitude !== '' && body.latitude !== null && body.latitude !== undefined;
+  const hasLongitude = body.longitude !== '' && body.longitude !== null && body.longitude !== undefined;
+  const latitude = hasLatitude ? Number(body.latitude) : null;
+  const longitude = hasLongitude ? Number(body.longitude) : null;
+  const hasCoordinates = hasLatitude && hasLongitude && Number.isFinite(latitude) && Number.isFinite(longitude);
+  const hasPartialCoordinates = hasLatitude !== hasLongitude ||
+    (hasLatitude && !Number.isFinite(latitude)) || (hasLongitude && !Number.isFinite(longitude));
+
+  if (!incidentTypes.has(incidentType) || !district || !municipality || !description ||
+      description.length < 10 || !Number.isFinite(incidentTime) ||
+      incidentTime > Date.now() + 24 * 60 * 60 * 1000 ||
+      hasPartialCoordinates || (!location && !hasCoordinates)) {
+    return { error: 'invalid_report' };
+  }
+  if (hasCoordinates && !isWithinNepal(latitude, longitude)) {
+    return { error: 'invalid_coordinates' };
+  }
+  return {
+    report: {
+      reporterName,
+      incidentType,
+      district,
+      municipality,
+      location,
+      description,
+      incidentAt: new Date(incidentTime).toISOString(),
+      latitude: hasCoordinates ? latitude : null,
+      longitude: hasCoordinates ? longitude : null,
+      status: 'unverified',
+      submittedAt: new Date().toISOString()
+    }
+  };
+}
+
+async function loadCommunityReports() {
+  try {
+    const reports = JSON.parse(await fs.promises.readFile(COMMUNITY_REPORTS_FILE, 'utf8'));
+    if (!Array.isArray(reports)) throw new Error('Stored community report data is invalid');
+    return reports;
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+async function ensureCommunityDataDirectory() {
+  await fs.promises.mkdir(COMMUNITY_DATA_DIR, { recursive: true, mode: 0o700 });
+  await fs.promises.chmod(COMMUNITY_DATA_DIR, 0o700);
+}
+
+async function persistCommunityReports(reports) {
+  await ensureCommunityDataDirectory();
+  const temporaryFile = `${COMMUNITY_REPORTS_FILE}.${crypto.randomUUID()}.tmp`;
+  try {
+    await fs.promises.writeFile(temporaryFile, JSON.stringify(reports), { mode: 0o600 });
+    await fs.promises.rename(temporaryFile, COMMUNITY_REPORTS_FILE);
+  } catch (error) {
+    await fs.promises.unlink(temporaryFile).catch((unlinkError) => {
+      if (unlinkError.code !== 'ENOENT') console.error('Unable to remove temporary community report data:', unlinkError);
+    });
+    throw error;
+  }
+}
+
+function enforceCommunityRateLimit(request, now = Date.now()) {
+  while (communitySubmissionTimes.length && now - communitySubmissionTimes[0] >= COMMUNITY_RATE_WINDOW_MS) {
+    communitySubmissionTimes.shift();
+  }
+  const forwardedFor = request.headers['x-forwarded-for'];
+  const forwardedAddresses = typeof forwardedFor === 'string'
+    ? forwardedFor.split(',').map((value) => value.trim()).filter(Boolean)
+    : [];
+  const address = forwardedAddresses.at(-1) || request.socket.remoteAddress || 'unknown';
+  const recent = (communitySubmissionsByAddress.get(address) || []).filter((time) => now - time < COMMUNITY_RATE_WINDOW_MS);
+  if (recent.length >= COMMUNITY_RATE_LIMIT || communitySubmissionTimes.length >= COMMUNITY_GLOBAL_RATE_LIMIT) {
+    communitySubmissionsByAddress.set(address, recent);
+    return false;
+  }
+  recent.push(now);
+  if (!communitySubmissionsByAddress.has(address) && communitySubmissionsByAddress.size >= 1000) {
+    communitySubmissionsByAddress.delete(communitySubmissionsByAddress.keys().next().value);
+  }
+  communitySubmissionsByAddress.set(address, recent);
+  communitySubmissionTimes.push(now);
+  return true;
+}
+
+function publicCommunityReport(report) {
+  const { id, photo, ...publicFields } = report;
+  return {
+    ...publicFields,
+    id,
+    photoUrl: photo ? `/api/community-reports/${id}/photo` : null
+  };
+}
 
 function numberOrNull(value) {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -540,6 +846,11 @@ function serveStatic(request, response, pathname) {
     response.end();
     return;
   }
+  if (isWithinDirectory(COMMUNITY_DATA_DIR, filePath)) {
+    response.writeHead(403);
+    response.end();
+    return;
+  }
   let content;
   try {
     content = fs.readFileSync(filePath);
@@ -569,6 +880,141 @@ const server = http.createServer(async (request, response) => {
     pathname = new URL(request.url, 'http://localhost').pathname;
   } catch {
     sendJson(response, 400, { error: 'invalid_request' });
+    return;
+  }
+
+  if (pathname === '/api/community-reports') {
+    if (request.method === 'GET') {
+      try {
+        const reports = await loadCommunityReports();
+        sendJson(response, 200, {
+          reports: reports
+            .slice()
+            .sort((left, right) => Date.parse(right.submittedAt) - Date.parse(left.submittedAt))
+            .slice(0, 500)
+            .map(publicCommunityReport)
+        });
+      } catch (error) {
+        console.error('Unable to read community reports:', error);
+        sendJson(response, 500, { error: 'community_reports_unavailable' });
+      }
+      return;
+    }
+    if (request.method !== 'POST') {
+      sendJson(response, 405, { error: 'method_not_allowed' });
+      return;
+    }
+    if (!String(request.headers['content-type'] || '').toLowerCase().startsWith('application/json')) {
+      sendJson(response, 415, { error: 'unsupported_media_type' });
+      return;
+    }
+    try {
+      const body = await readRequestJson(request, MAX_COMMUNITY_BODY_BYTES);
+      const validation = validateCommunityReport(body);
+      if (validation.error) {
+        sendJson(response, validation.error === 'spam_detected' ? 400 : 422, { error: validation.error });
+        return;
+      }
+      if (body.consent !== true) {
+        sendJson(response, 422, { error: 'consent_required' });
+        return;
+      }
+      if (!enforceCommunityRateLimit(request)) {
+        sendJson(response, 429, { error: 'rate_limit_exceeded' });
+        return;
+      }
+
+      let photo = null;
+      if (body.photoData) {
+        photo = sanitizeCommunityPhoto(body.photoData);
+        if (!photo) {
+          sendJson(response, 422, { error: 'invalid_photo' });
+          return;
+        }
+      }
+
+      const id = crypto.randomUUID();
+      const report = { id, ...validation.report, photo: null };
+      if (photo) {
+        report.photo = {
+          filename: `${id}.${photo.extension}`,
+          contentType: photo.contentType,
+          size: photo.data.length
+        };
+        await ensureCommunityDataDirectory();
+        await fs.promises.writeFile(
+          path.join(COMMUNITY_DATA_DIR, report.photo.filename),
+          photo.data,
+          { flag: 'wx', mode: 0o600 }
+        );
+      }
+
+      const persist = async () => {
+        const reports = await loadCommunityReports();
+        if (reports.length >= MAX_COMMUNITY_REPORTS) {
+          throw Object.assign(new Error('Community report storage is full'), { statusCode: 507 });
+        }
+        reports.push(report);
+        const totalPhotoBytes = reports.reduce((total, entry) =>
+          total + (Number.isSafeInteger(entry.photo?.size) ? entry.photo.size : 0), 0
+        );
+        if (totalPhotoBytes > MAX_COMMUNITY_PHOTO_STORAGE_BYTES) {
+          throw Object.assign(new Error('Community photo storage is full'), { statusCode: 507 });
+        }
+        await persistCommunityReports(reports);
+      };
+      const operation = communityWriteQueue.then(persist, persist);
+      communityWriteQueue = operation;
+      try {
+        await operation;
+      } catch (error) {
+        if (report.photo) {
+          await fs.promises.unlink(path.join(COMMUNITY_DATA_DIR, report.photo.filename)).catch((unlinkError) => {
+            if (unlinkError.code !== 'ENOENT') console.error('Unable to remove an unrecorded community photo:', unlinkError);
+          });
+        }
+        throw error;
+      }
+      sendJson(response, 201, { report: publicCommunityReport(report) });
+    } catch (error) {
+      const status = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+      if (status >= 500) console.error('Unable to save community report:', error);
+      sendJson(response, status, {
+        error: status === 413 ? 'request_too_large' : status === 507
+          ? 'community_storage_full'
+          : status >= 500 ? 'community_report_unavailable' : 'invalid_request'
+      });
+    }
+    return;
+  }
+
+  const photoMatch = pathname.match(/^\/api\/community-reports\/([0-9a-f-]{36})\/photo$/i);
+  if (photoMatch) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      sendJson(response, 405, { error: 'method_not_allowed' });
+      return;
+    }
+    try {
+      const reports = await loadCommunityReports();
+      const report = reports.find((entry) => entry.id === photoMatch[1] && entry.photo);
+      if (!report || !['image/jpeg', 'image/png'].includes(report.photo.contentType)) {
+        sendJson(response, 404, { error: 'photo_not_found' });
+        return;
+      }
+      const imagePath = path.join(COMMUNITY_DATA_DIR, report.photo.filename);
+      const image = await fs.promises.readFile(imagePath);
+      response.writeHead(200, {
+        'Content-Type': report.photo.contentType,
+        'Content-Length': image.length,
+        'Content-Disposition': 'inline; filename="community-report-photo"',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      });
+      response.end(request.method === 'HEAD' ? undefined : image);
+    } catch (error) {
+      if (error.code !== 'ENOENT') console.error('Unable to read community report photo:', error);
+      sendJson(response, 500, { error: 'community_photo_unavailable' });
+    }
     return;
   }
 
@@ -617,5 +1063,7 @@ module.exports = {
   filterFreshBipadRiverStations,
   normalizeBipadRainfallStations,
   normalizeBipadAlerts,
+  sanitizeCommunityPhoto,
+  validateCommunityReport,
   server
 };

@@ -14,6 +14,12 @@ The site queries BIPAD's latest river-station (`/api/v1/river-stations/?latest=t
 
 The Emergency Support directory reads official emergency contact numbers from `data/emergency-contacts.json`. Numbers link directly to the phone dialer, and each entry links to its listed source. Availability may vary by location; users should contact official services directly.
 
+## Community incident reports
+
+Community reports are submitted to the same-origin Node server and stored in a private directory outside the public static-file tree. The default local directory is `.community-data/`, which is excluded from Git. Reports are public in the site, start as **Unverified**, and are never treated as official DHM or BIPAD warnings. Reporter names are optional; the form asks submitters to acknowledge that report details, location and any photo may be displayed publicly. Submissions are size-limited, rate-limited, validated on the server, and photos are limited to JPEG/PNG with metadata removed.
+
+The default storage is local filesystem storage: it survives browser refreshes and server restarts on the same persistent filesystem, but the Render free service uses an ephemeral filesystem. To retain reports across Render redeploys or instance replacement, provision a persistent disk and set `SAJAG_DATA_DIR` to its private mount path. The current Render Blueprint does not provision paid storage automatically. The server ignores client-supplied statuses and always saves new reports as Unverified; no moderation UI or status-edit API is included. Add an authenticated moderation workflow before using verified states operationally.
+
 River markers are classified only when an observation has a timestamp within 30 minutes and the DHM response contains valid warning and danger thresholds. District monitoring lists all DHM river stations assigned to the selected district with reading, thresholds, timestamp and coordinates. If none are assigned, it may show the nearest three within 50 km of the district's map center and labels them as nearby. DHM threshold crossings displayed by the site are calculated from DHM gauge readings; they are not a separate DHM bulletin/alert feed, so users must check DHM bulletins directly. Rainfall markers show a source-reported classification only when one is provided; absent classification stays unknown. Statuses mean:
 
 - **Danger / warning:** the reported water level meets or exceeds the corresponding DHM station threshold.
@@ -55,7 +61,7 @@ The GitHub Actions workflow `.github/workflows/deploy.yml` creates a `production
 - `app.js` — language switch, map markers, monitoring status and browser flood notifications
 - `flood-alerts.js` — fresh-reading alert classification and active/recent alert state
 - `config.js` — same-origin monitoring API paths and polling interval
-- `server.js` — static server, district matching and fixed-host DHM/BIPAD proxies with strict parsing
+- `server.js` — static server, private community-report storage, district matching and fixed-host DHM/BIPAD proxies with strict parsing
 - `data/emergency-contacts.json` — bilingual emergency service numbers, verification dates and source URLs
 - `data/hospitals.json` — locally bundled hospital contact directory shown in the Health Facilities dialog
 - `server.test.js` — offline tests for district boundaries, monitoring freshness, verified reports and flood alert classification

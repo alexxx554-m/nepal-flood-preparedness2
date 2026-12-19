@@ -1,18 +1,54 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
+const communityDataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'sajag-community-test-'));
+process.env.SAJAG_DATA_DIR = communityDataDirectory;
 const {
   normalizeBipadAlerts,
   normalizeBipadRainfallStations,
   normalizeBipadRiverStations,
   filterFreshBipadRiverStations,
   normalizeRainfallStations,
-  normalizeRiverStations
+  normalizeRiverStations,
+  sanitizeCommunityPhoto,
+  validateCommunityReport,
+  server
 } = require('./server');
 const { buildFloodAlerts, findNewActiveAlerts } = require('./flood-alerts');
 
 const now = Date.parse('2026-12-18T09:00:00+05:45');
+
+function pngChunk(type, data) {
+  const typeBytes = Buffer.from(type);
+  const chunk = Buffer.alloc(data.length + 12);
+  chunk.writeUInt32BE(data.length, 0);
+  typeBytes.copy(chunk, 4);
+  data.copy(chunk, 8);
+  const crcBytes = Buffer.concat([typeBytes, data]);
+  let crc = 0xffffffff;
+  for (const byte of crcBytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  }
+  chunk.writeUInt32BE((crc ^ 0xffffffff) >>> 0, data.length + 8);
+  return chunk;
+}
+
+function tinyPngWithText() {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const header = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0]);
+  const pixels = zlib.deflateSync(Buffer.from([0, 0, 0, 0, 0]));
+  return Buffer.concat([
+    signature,
+    pngChunk('IHDR', header),
+    pngChunk('tEXt', Buffer.from('Comment\0private metadata')),
+    pngChunk('IDAT', pixels),
+    pngChunk('IEND', Buffer.alloc(0))
+  ]);
+}
 
 test('bundled district boundary data covers all 77 named districts', () => {
   const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/nepal-districts.geojson'), 'utf8'));
@@ -67,6 +103,119 @@ test('health facilities open the hospital list in a separate dialog', () => {
   assert.match(html, /<div class="directory-actions">\s*<button[^>]*id="open-emergency-dialog"[\s\S]*?<button[^>]*id="open-hospital-dialog" data-i18n="hospitalNav"/);
   assert.match(html, /id="close-hospital-dialog"/);
   assert.doesNotMatch(html, /href="#hospitals"/);
+});
+
+test('community reporting opens below Health Facilities and stays separate from the page scroll', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const mainStart = html.indexOf('<main id="home">');
+  const communityDialog = html.indexOf('<dialog class="emergency-dialog community-dialog" id="community-dialog"');
+  assert.notEqual(communityDialog, -1);
+  assert.ok(communityDialog < mainStart);
+  assert.match(html, /id="open-hospital-dialog"[\s\S]*?id="open-community-dialog"/);
+  assert.match(html, /id="reporter-name"/);
+  assert.match(html, /id="incident-type"/);
+  assert.match(html, /id="report-district"/);
+  assert.match(html, /id="report-municipality"/);
+  assert.match(html, /id="report-location"/);
+  assert.match(html, /id="report-incident-time"/);
+  assert.match(html, /id="report-description"/);
+  assert.match(html, /id="report-photo"/);
+  assert.match(html, /Community reports are not official DHM or BIPAD warnings/);
+});
+
+test('community report validation rejects spoofed statuses, unsafe locations and missing locations', () => {
+  const valid = {
+    incidentType: 'flooding',
+    district: 'Kathmandu',
+    municipality: 'Kathmandu Metropolitan City',
+    location: 'Basantapur',
+    description: 'Water is entering homes near the square.',
+    incidentAt: new Date().toISOString(),
+    latitude: null,
+    longitude: null,
+    status: 'verified'
+  };
+  const accepted = validateCommunityReport(valid);
+  assert.equal(accepted.error, undefined);
+  assert.equal(accepted.report.status, 'unverified');
+  assert.equal(validateCommunityReport({ ...valid, latitude: 27.7172, longitude: 85.3240 }).error, undefined);
+  assert.equal(validateCommunityReport({ ...valid, latitude: 28, longitude: 80 }).error, 'invalid_coordinates');
+  assert.equal(validateCommunityReport({ ...valid, location: '', latitude: null, longitude: null }).error, 'invalid_report');
+  assert.equal(validateCommunityReport({ ...valid, latitude: 'invalid', longitude: 'invalid' }).error, 'invalid_report');
+  assert.equal(validateCommunityReport({ ...valid, website: 'bot.example' }).error, 'spam_detected');
+});
+
+test('community photo validation strips JPEG metadata and rejects SVG content', () => {
+  const jpegWithExif = Buffer.from([
+    0xff, 0xd8,
+    0xff, 0xe1, 0x00, 0x06, 0x45, 0x78, 0x69, 0x66,
+    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x01, 0x02, 0xff, 0xd9
+  ]);
+  const sanitized = sanitizeCommunityPhoto(jpegWithExif.toString('base64'));
+  assert.equal(sanitized.contentType, 'image/jpeg');
+  assert.equal(sanitized.data.includes(Buffer.from('Exif')), false);
+  assert.equal(sanitizeCommunityPhoto(Buffer.from('<svg onload="alert(1)"/>').toString('base64')), null);
+  const png = sanitizeCommunityPhoto(tinyPngWithText().toString('base64'));
+  assert.equal(png.contentType, 'image/png');
+  assert.equal(png.data.includes(Buffer.from('private metadata')), false);
+});
+
+test('community reports and validated photos persist across API requests', async () => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const png = tinyPngWithText().toString('base64');
+  const response = await fetch(`${origin}/api/community-reports`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      reporterName: '',
+      incidentType: 'rising-river',
+      district: 'Kathmandu',
+      municipality: 'Kathmandu Metropolitan City',
+      location: 'Basantapur',
+      description: 'The river is rising near the community.',
+      incidentAt: new Date().toISOString(),
+      latitude: null,
+      longitude: null,
+      photoData: png,
+      website: '',
+      consent: true
+    })
+  });
+  assert.equal(response.status, 201);
+  const submitted = await response.json();
+  assert.equal(submitted.report.status, 'unverified');
+  assert.equal(submitted.report.photoUrl, `/api/community-reports/${submitted.report.id}/photo`);
+
+  const listed = await fetch(`${origin}/api/community-reports`, { cache: 'no-store' });
+  const reports = await listed.json();
+  assert.equal(reports.reports.length, 1);
+  assert.equal(reports.reports[0].id, submitted.report.id);
+  assert.equal(reports.reports[0].status, 'unverified');
+
+  const image = await fetch(`${origin}${submitted.report.photoUrl}`);
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get('content-type'), 'image/png');
+  assert.match(image.headers.get('x-content-type-options'), /nosniff/);
+  const reportFile = path.join(communityDataDirectory, 'reports.json');
+  const stored = fs.readFileSync(reportFile, 'utf8');
+  assert.equal(stored.includes(png), false);
+  const storedReport = JSON.parse(stored)[0];
+  assert.equal(fs.statSync(reportFile).mode & 0o077, 0);
+  assert.equal(fs.statSync(path.join(communityDataDirectory, storedReport.photo.filename)).mode & 0o077, 0);
+  await new Promise((resolve) => server.close(resolve));
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const restartedOrigin = `http://127.0.0.1:${server.address().port}`;
+  const afterRestart = await fetch(`${restartedOrigin}/api/community-reports`);
+  assert.equal((await afterRestart.json()).reports[0].id, submitted.report.id);
+  await new Promise((resolve) => server.close(resolve));
+});
+
+test.after(() => {
+  if (server.listening) server.close();
+  fs.rmSync(communityDataDirectory, { recursive: true, force: true });
 });
 
 function station(overrides = {}) {
