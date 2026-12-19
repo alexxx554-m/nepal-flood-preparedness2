@@ -1,0 +1,79 @@
+[
+  {
+    "id": "nepal-police",
+    "nameEn": "Nepal Police",
+    "nameNe": "नेपाल प्रहरी",
+    "phone": "100",
+    "category": "Police",
+    "categoryNe": "प्रहरी",
+    "sourceUrl": "https://nph.nepalpolice.gov.np/safety-and-security/police-helplines/",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "fire-brigade",
+    "nameEn": "Fire Brigade",
+    "nameNe": "दमकल सेवा",
+    "phone": "101",
+    "category": "Fire",
+    "categoryNe": "दमकल",
+    "sourceUrl": "https://www.ncell.com.np/en/individual/emergency-services-information",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "ambulance",
+    "nameEn": "Ambulance",
+    "nameNe": "एम्बुलेन्स सेवा",
+    "phone": "102",
+    "category": "Medical",
+    "categoryNe": "चिकित्सा",
+    "sourceUrl": "https://heoc.mohp.gov.np/information-portal/ambulance-nepal",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "traffic-police",
+    "nameEn": "Traffic Police",
+    "nameNe": "ट्राफिक प्रहरी",
+    "phone": "103",
+    "category": "Traffic",
+    "categoryNe": "ट्राफिक",
+    "sourceUrl": "https://www.ncell.com.np/en/individual/emergency-services-information",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "armed-police-force",
+    "nameEn": "Armed Police Force",
+    "nameNe": "सशस्त्र प्रहरी बल",
+    "phone": "1114",
+    "category": "Public safety",
+    "categoryNe": "सार्वजनिक सुरक्षा",
+    "sourceUrl": "https://www.apf.gov.np/jndex.php?c=25&lan=en",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "national-disaster-emergency-hotline",
+    "nameEn": "National Disaster Emergency Hotline",
+    "nameNe": "राष्ट्रिय विपद् आपत्कालीन हेल्पलाइन",
+    "phone": "1234",
+    "category": "Disaster response",
+    "categoryNe": "विपद् प्रतिकार्य",
+    "sourceUrl": "https://ndrrma.gov.np/en/contacts",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  },
+  {
+    "id": "emergency-health-services",
+    "nameEn": "Emergency Health Services",
+    "nameNe": "आपत्कालीन स्वास्थ्य सेवा",
+    "phone": "1115",
+    "category": "Health",
+    "categoryNe": "स्वास्थ्य",
+    "sourceUrl": "https://heoc.mohp.gov.np/incidents/",
+    "verificationStatus": "verified",
+    "lastVerified": "2026-12-19"
+  }
+]

@@ -24,6 +24,21 @@ test('bundled district boundary data covers all 77 named districts', () => {
   ));
 });
 
+test('emergency contacts include the supplied official numbers and source metadata', () => {
+  const contacts = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/emergency-contacts.json'), 'utf8'));
+  assert.equal(contacts.length, 7);
+  assert.deepEqual(contacts.map((contact) => contact.phone), ['100', '101', '102', '103', '1114', '1234', '1115']);
+  assert.ok(contacts.every((contact) =>
+    typeof contact.id === 'string' &&
+    typeof contact.nameEn === 'string' &&
+    typeof contact.nameNe === 'string' &&
+    typeof contact.category === 'string' &&
+    /^https:\/\//.test(contact.sourceUrl) &&
+    contact.verificationStatus === 'verified' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(contact.lastVerified)
+  ));
+});
+
 function station(overrides = {}) {
   return {
     id: 21,
