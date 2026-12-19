@@ -7,8 +7,7 @@ const PORT = Number(process.env.PORT) || 8000;
 const MAX_RESPONSE_BYTES = 3 * 1024 * 1024;
 const MAX_OBSERVATION_AGE_MS = 30 * 60 * 1000;
 const MAX_ALERT_AGE_MS = 24 * 60 * 60 * 1000;
-const RIVER_URL = 'https://www.dhm.gov.np/frontend_dhm/site/getRiverWatchFilter';
-const RAINFALL_URL = 'https://www.dhm.gov.np/frontend_dhm/hydrology/getRainfallFilter';
+const DHM_GAUGE_URL = 'https://dhm.gov.np/home/getAPIData/3';
 const BIPAD_API = 'https://bipadportal.gov.np/api/v1';
 const PRIORITY_LOCATION_RADIUS_KM = 25;
 const PRIORITY_DISTRICTS = [
@@ -53,10 +52,13 @@ function dateOrNull(value) {
 function rowsFrom(payload) {
   if (Array.isArray(payload)) return payload;
   if (payload && Array.isArray(payload.results)) return payload.results;
+  for (const key of ['stations', 'rainfall_watch', 'river_watch']) {
+    if (payload && Array.isArray(payload[key])) return payload[key];
+  }
   const data = payload && payload.data;
   if (Array.isArray(data)) return data.flatMap((entry) => Array.isArray(entry) ? entry : [entry]);
   if (!data || typeof data !== 'object') return [];
-  for (const key of ['stations', 'results', '0']) {
+  for (const key of ['stations', 'results', 'rainfall_watch', 'river_watch', '0']) {
     if (Array.isArray(data[key])) return data[key];
   }
   return [];
@@ -230,9 +232,15 @@ function normalizeRainfallStations(payload, now = Date.now()) {
     const lat = numberOrNull(station.latitude ?? station.lat);
     const lon = numberOrNull(station.longitude ?? station.lon ?? station.lng);
     if (lat === null || lon === null || lat < 26 || lat > 31.5 || lon < 80 || lon > 89.5) return [];
-    const observedAt = dateOrNull(station.datetime ?? station.timestamp ?? station.updated_at ?? station.recorded_at);
+    const observation = station.latest_observation ?? station.latestObservation ?? {};
+    const observedAt = dateOrNull(
+      observation.datetime ?? station.datetime ?? station.timestamp ??
+      station.updated_at ?? station.recorded_at
+    );
     const age = observedAt ? now - Date.parse(observedAt) : Infinity;
-    const value = numberOrNull(station.value ?? station.rainfall ?? station.rainfall_mm);
+    const value = numberOrNull(
+      observation.value ?? station.value ?? station.rainfall ?? station.rainfall_mm
+    );
     const unit = String(station.unit ?? station.units ?? 'mm');
     return [{
       id: String(station.id ?? station.station_id ?? `${lat},${lon}`),
@@ -341,15 +349,7 @@ async function fetchOfficialJson(url, options = {}) {
 }
 
 async function getRiverStations() {
-  const body = new URLSearchParams({ type: '1', 'map-value': '7' });
-  const payload = await fetchOfficialJson(RIVER_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Referer: 'https://www.dhm.gov.np/hydrology/river-watch'
-    },
-    body
-  });
+  const payload = await fetchOfficialJson(DHM_GAUGE_URL);
   const generatedAt = new Date().toISOString();
   const stations = normalizeRiverStations(payload);
   return {
@@ -362,7 +362,7 @@ async function getRiverStations() {
 }
 
 async function getRainfallStations() {
-  const payload = await fetchOfficialJson(RAINFALL_URL);
+  const payload = await fetchOfficialJson(DHM_GAUGE_URL);
   return {
     source: 'Department of Hydrology and Meteorology (DHM) Rainfall Watch',
     sourceUrl: 'https://hydrology.gov.np/#/rainfall_watch',

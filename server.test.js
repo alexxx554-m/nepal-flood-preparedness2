@@ -41,6 +41,21 @@ test('river readings are classified only against fresh published DHM thresholds'
   assert.equal(rows[0].district, 'Sindhupalchok');
 });
 
+test('DHM gauge catalogue river observations are normalized from the current feed shape', () => {
+  const rows = normalizeRiverStations({
+    river_watch: [
+      station({
+        waterLevel: { value: '3.2', datetime: '2026-12-18T08:55:00+05:45' }
+      })
+    ]
+  }, now);
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].level, 3.2);
+  assert.equal(rows[0].observedAt, '2026-12-18T03:10:00.000Z');
+  assert.equal(rows[0].status, 'warning');
+});
+
 test('stale or incomplete river readings remain unknown', () => {
   const rows = normalizeRiverStations([
     station({ waterLevel: { value: '3.2', datetime: '2026-12-18T08:00:00+05:45' } }),
@@ -71,6 +86,28 @@ test('rainfall readings require a recent observation timestamp', () => {
   assert.equal(rows[0].current, true);
   assert.equal(rows[0].value, 12.5);
   assert.equal(rows[1].current, false);
+});
+
+test('DHM gauge catalogue rainfall observations use latest_observation', () => {
+  const rows = normalizeRainfallStations({
+    rainfall_watch: [
+      {
+        id: 5,
+        name: 'Rain gauge',
+        latitude: 27.7,
+        longitude: 85.3,
+        latest_observation: {
+          value: '12.5',
+          datetime: '2026-12-18T08:55:00+05:45'
+        }
+      }
+    ]
+  }, now);
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].value, 12.5);
+  assert.equal(rows[0].observedAt, '2026-12-18T03:10:00.000Z');
+  assert.equal(rows[0].current, true);
 });
 
 test('BIPAD river readings use their own timestamped levels and only match priority areas', () => {
