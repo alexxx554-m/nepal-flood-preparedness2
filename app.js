@@ -273,6 +273,48 @@
     noSettlementsReported: 'स्रोतले प्रभावित बस्तीको छुट्टै सूची दिएको छैन।',
     latestObservation: 'पछिल्लो मापन'
   });
+  Object.assign(strings.en, {
+    hospitalNav: 'Hospitals',
+    hospitalEyebrow: 'HOSPITAL DIRECTORY',
+    hospitalTitle: 'Hospitals & Healthcare',
+    hospitalIntro: 'Browse hospital contact numbers by name or location.',
+    hospitalSearchLabel: 'Search hospitals',
+    hospitalSearchPlaceholder: 'Search by hospital name, district or location',
+    hospitalLoading: 'Loading hospital contacts…',
+    hospitalLoadError: 'Hospital contacts could not be loaded. Please try again later.',
+    hospitalCount: '{count} hospitals listed',
+    hospitalNoResults: 'No hospitals match your search.',
+    hospitalCall: 'Call',
+    hospitalContactLabel: 'Hospital contact number',
+    hospitalLocation: 'Location',
+    hospitalDistrict: 'District',
+    hospitalProvince: 'Province',
+    hospitalSource: 'Source',
+    hospitalUserSource: 'User-provided list (not independently verified)',
+    hospitalNote: 'These are hospital contact numbers, not guaranteed emergency hotlines. Confirm contact details where necessary.',
+    hospitalReferences: 'Suggested sources for confirming details: Ministry of Health – Free Health Dashboard; Koshi Province – Official hospital directory; Bagmati Province – Hospitals and health offices; HEOC – Hub hospital contact directory; United Mission Nepal – Hospital contacts.'
+  });
+  Object.assign(strings.ne, {
+    hospitalNav: 'अस्पतालहरू',
+    hospitalEyebrow: 'अस्पताल सम्पर्क सूची',
+    hospitalTitle: 'अस्पताल तथा स्वास्थ्य सेवा',
+    hospitalIntro: 'नाम वा स्थानअनुसार अस्पतालका सम्पर्क नम्बर हेर्नुहोस्।',
+    hospitalSearchLabel: 'अस्पताल खोज्नुहोस्',
+    hospitalSearchPlaceholder: 'अस्पतालको नाम, जिल्ला वा स्थानबाट खोज्नुहोस्',
+    hospitalLoading: 'अस्पतालका सम्पर्क नम्बर लोड हुँदैछन्…',
+    hospitalLoadError: 'अस्पतालका सम्पर्क नम्बर लोड गर्न सकिएन। कृपया पछि पुनः प्रयास गर्नुहोस्।',
+    hospitalCount: '{count} अस्पताल सूचीमा छन्',
+    hospitalNoResults: 'तपाईंको खोजसँग मिल्ने अस्पताल भेटिएन।',
+    hospitalCall: 'फोन गर्नुहोस्',
+    hospitalContactLabel: 'अस्पताल सम्पर्क नम्बर',
+    hospitalLocation: 'स्थान',
+    hospitalDistrict: 'जिल्ला',
+    hospitalProvince: 'प्रदेश',
+    hospitalSource: 'स्रोत',
+    hospitalUserSource: 'प्रयोगकर्ताले दिएको सूची (स्वतन्त्र रूपमा पुष्टि गरिएको छैन)',
+    hospitalNote: 'यी अस्पतालका सम्पर्क नम्बर हुन्, सुनिश्चित आपत्कालीन हटलाइन होइनन्। आवश्यक परे सम्पर्क विवरण पुष्टि गर्नुहोस्।',
+    hospitalReferences: 'विवरण पुष्टि गर्न सुझाइएका स्रोतहरू: स्वास्थ्य तथा जनसंख्या मन्त्रालय – निःशुल्क स्वास्थ्य ड्यासबोर्ड; कोशी प्रदेश – आधिकारिक अस्पताल निर्देशिका; बागमती प्रदेश – अस्पताल तथा स्वास्थ्य कार्यालय; HEOC – हब अस्पताल सम्पर्क निर्देशिका; United Mission Nepal – अस्पताल सम्पर्क।'
+  });
   const districtsNe = {
     Achham: 'अछाम', Arghakhanchi: 'अर्घाखाँची', Baglung: 'बागलुङ', Baitadi: 'बैतडी',
     Bajhang: 'बझाङ', Bajura: 'बाजुरा', Banke: 'बाँके', Bara: 'बारा',
@@ -345,6 +387,8 @@
   const $ = (selector) => document.querySelector(selector);
   let emergencyContacts = null;
   let emergencyContactsFailed = false;
+  let hospitals = null;
+  let hospitalsFailed = false;
 
   function applyLanguage(next) {
     language = next;
@@ -352,6 +396,7 @@
     document.documentElement.lang = language === 'ne' ? 'ne' : 'en';
     document.body.classList.toggle('lang-ne', language === 'ne');
     $('#map-district-search').placeholder = strings[language].districtSearchPlaceholder;
+    $('#hospital-search').placeholder = strings[language].hospitalSearchPlaceholder;
     document.querySelectorAll('[data-i18n]').forEach((element) => {
       const value = strings[language][element.dataset.i18n];
       if (value !== undefined) element.innerHTML = value;
@@ -370,6 +415,7 @@
       }
     });
     renderEmergencyContacts();
+    renderHospitals();
     updateDistrictOptions([
       ...(latestRiverData?.stations ?? []),
       ...(latestRainfallData?.stations ?? []),
@@ -458,6 +504,105 @@
       emergencyContactsFailed = true;
       console.error('Unable to load emergency contact directory:', error);
       renderEmergencyContacts();
+    }
+  }
+
+  function renderHospitals() {
+    const state = $('#hospital-directory-state');
+    const list = $('#hospital-list');
+    const search = $('#hospital-search');
+    if (!state || !list || !search) return;
+    list.replaceChildren();
+    if (!Array.isArray(hospitals)) {
+      state.textContent = strings[language][hospitalsFailed ? 'hospitalLoadError' : 'hospitalLoading'];
+      return;
+    }
+
+    const query = search.value.trim().toLocaleLowerCase();
+    const matching = hospitals.filter((hospital) => {
+      const terms = [hospital.name, hospital.province, hospital.district, hospital.location, hospital.phone]
+        .filter((term) => typeof term === 'string');
+      Object.entries(districtsNe).forEach(([district, districtNe]) => {
+        if (terms.some((term) => term.toLocaleLowerCase().includes(district.toLocaleLowerCase()))) {
+          terms.push(districtNe);
+        }
+      });
+      return !query || terms.some((term) => term.toLocaleLowerCase().includes(query));
+    });
+
+    state.textContent = matching.length
+      ? strings[language].hospitalCount.replace('{count}', String(matching.length))
+      : strings[language].hospitalNoResults;
+    matching.forEach((hospital) => {
+      const card = document.createElement('article');
+      card.className = 'hospital-card';
+
+      const name = document.createElement('h3');
+      name.textContent = hospital.name;
+
+      const location = document.createElement('p');
+      location.className = 'hospital-card-location';
+      location.textContent = `${strings[language].hospitalLocation}: ${hospital.location}`;
+
+      const details = [hospital.district, hospital.province].filter(Boolean);
+      if (details.length) {
+        const area = document.createElement('p');
+        area.className = 'hospital-card-area';
+        area.textContent = [
+          hospital.district && `${strings[language].hospitalDistrict}: ${hospital.district}`,
+          hospital.province && `${strings[language].hospitalProvince}: ${hospital.province}`
+        ].filter(Boolean).join(' · ');
+        card.append(name, location, area);
+      } else {
+        card.append(name, location);
+      }
+
+      const contactLabel = document.createElement('p');
+      contactLabel.className = 'hospital-contact-label';
+      contactLabel.textContent = strings[language].hospitalContactLabel;
+
+      const phone = document.createElement('a');
+      phone.className = 'hospital-call';
+      phone.href = `tel:${hospital.phone.replace(/[^\d+]/g, '')}`;
+      phone.setAttribute('aria-label', `${strings[language].hospitalCall} ${hospital.name} ${hospital.phone}`);
+      const callText = document.createElement('span');
+      callText.textContent = strings[language].hospitalCall;
+      const number = document.createElement('strong');
+      number.textContent = hospital.phone;
+      phone.append(callText, number);
+
+      const source = document.createElement('p');
+      source.className = 'hospital-card-source';
+      const sourceDescription = hospital.source === 'User-provided list (not independently verified)'
+        ? strings[language].hospitalUserSource
+        : hospital.source;
+      source.textContent = `${strings[language].hospitalSource}: ${sourceDescription}`;
+      card.append(contactLabel, phone, source);
+      list.append(card);
+    });
+  }
+
+  async function loadHospitals() {
+    try {
+      const records = await fetchJson('/data/hospitals.json');
+      const valid = Array.isArray(records) && records.length > 0 && records.every((hospital) =>
+        hospital &&
+        typeof hospital.name === 'string' &&
+        (hospital.province === null || typeof hospital.province === 'string') &&
+        (hospital.district === null || typeof hospital.district === 'string') &&
+        typeof hospital.location === 'string' &&
+        typeof hospital.phone === 'string' &&
+        /^[\d-]+$/.test(hospital.phone) &&
+        typeof hospital.source === 'string'
+      );
+      if (!valid) throw new Error('Hospital data did not match the expected format');
+      hospitals = records;
+      hospitalsFailed = false;
+      renderHospitals();
+    } catch (error) {
+      hospitalsFailed = true;
+      console.error('Unable to load hospital directory:', error);
+      renderHospitals();
     }
   }
 
@@ -1405,6 +1550,7 @@
 
   try { language = localStorage.getItem('sajag-language') === 'ne' ? 'ne' : 'en'; } catch (error) { console.warn('Saved language preference could not be read.', error); }
   document.querySelectorAll('[data-language]').forEach((button) => button.addEventListener('click', () => applyLanguage(button.dataset.language)));
+  $('#hospital-search').addEventListener('input', renderHospitals);
   $('#open-emergency-dialog').addEventListener('click', () => $('#emergency-dialog').showModal());
   $('#close-emergency-dialog').addEventListener('click', () => $('#emergency-dialog').close());
   $('#emergency-dialog').addEventListener('click', (event) => {
@@ -1439,6 +1585,7 @@
   updateDistrictOptions([]);
   applyLanguage(language);
   loadEmergencyContacts();
+  loadHospitals();
   initializeMap();
   loadDistrictBoundaries();
   checkMonitoring();

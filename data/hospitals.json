@@ -1,0 +1,314 @@
+[
+  {
+    "name": "Bir Hospital",
+    "province": null,
+    "district": null,
+    "location": "Kathmandu",
+    "phone": "01-4221119",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Tribhuvan University Teaching Hospital",
+    "province": null,
+    "district": null,
+    "location": "Maharajgunj, Kathmandu",
+    "phone": "9851246004",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Patan Hospital",
+    "province": null,
+    "district": null,
+    "location": "Lalitpur",
+    "phone": "01-5422278",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Civil Service Hospital",
+    "province": null,
+    "district": null,
+    "location": "Minbhawan, Kathmandu",
+    "phone": "01-4107000",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Grande International Hospital",
+    "province": null,
+    "district": null,
+    "location": "Dhapasi, Kathmandu",
+    "phone": "01-5159266",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Norvic International Hospital",
+    "province": null,
+    "district": null,
+    "location": "Thapathali, Kathmandu",
+    "phone": "01-5970032",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Nepal Police Hospital",
+    "province": null,
+    "district": null,
+    "location": "Maharajgunj, Kathmandu",
+    "phone": "01-4412430",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "National Trauma Center",
+    "province": null,
+    "district": null,
+    "location": "Kathmandu",
+    "phone": "9851148699",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Bhaktapur Hospital",
+    "province": null,
+    "district": null,
+    "location": "Bhaktapur",
+    "phone": "01-6610676",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Bharatpur Hospital",
+    "province": null,
+    "district": null,
+    "location": "Bharatpur, Chitwan",
+    "phone": "056-597003",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Chitwan Medical College",
+    "province": null,
+    "district": null,
+    "location": "Bharatpur, Chitwan",
+    "phone": "9802932933",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Trishuli Hospital",
+    "province": null,
+    "district": null,
+    "location": "Nuwakot",
+    "phone": "010-560231",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Sindhuli Hospital",
+    "province": null,
+    "district": null,
+    "location": "Sindhuli",
+    "phone": "047-520973",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Ramechhap Hospital",
+    "province": null,
+    "district": null,
+    "location": "Ramechhap",
+    "phone": "048-400114",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Koshi Hospital",
+    "province": null,
+    "district": null,
+    "location": "Biratnagar, Morang",
+    "phone": "021-570103",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "B.P. Koirala Institute of Health Sciences",
+    "province": null,
+    "district": null,
+    "location": "Dharan, Sunsari",
+    "phone": "025-525555",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Nobel Medical College Teaching Hospital",
+    "province": null,
+    "district": null,
+    "location": "Biratnagar, Morang",
+    "phone": "021-466735",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Birat Medical College Teaching Hospital",
+    "province": null,
+    "district": null,
+    "location": "Morang",
+    "phone": "021-423182",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Provincial Hospital Bhadrapur",
+    "province": null,
+    "district": null,
+    "location": "Jhapa",
+    "phone": "9852671615",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Madan Bhandari Hospital and Trauma Centre",
+    "province": null,
+    "district": null,
+    "location": "Urlabari, Morang",
+    "phone": "9852075140",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "District Hospital Ilam",
+    "province": null,
+    "district": null,
+    "location": "Ilam",
+    "phone": "9852680122",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "District Hospital Dhankuta",
+    "province": null,
+    "district": null,
+    "location": "Dhankuta",
+    "phone": "9860777066",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Madhesh Institute of Health Sciences Provincial Hospital",
+    "province": null,
+    "district": null,
+    "location": "Janakpur, Dhanusha",
+    "phone": "041-590867",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Narayani Hospital",
+    "province": null,
+    "district": null,
+    "location": "Birgunj, Parsa",
+    "phone": "051-521993",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Gajendra Narayan Singh Hospital",
+    "province": null,
+    "district": null,
+    "location": "Rajbiraj, Saptari",
+    "phone": "031-520155",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Pokhara Academy of Health Sciences",
+    "province": null,
+    "district": null,
+    "location": "Pokhara, Kaski",
+    "phone": "061-520310",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Dhaulagiri Hospital",
+    "province": null,
+    "district": null,
+    "location": "Baglung",
+    "phone": "068-520288",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "G.P. Koirala National Centre for Respiratory Diseases",
+    "province": null,
+    "district": null,
+    "location": "Tanahun",
+    "phone": "065-571455",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "United Mission Hospital",
+    "province": null,
+    "district": null,
+    "location": "Tansen, Palpa",
+    "phone": "075-520111",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Lumbini Provincial Hospital",
+    "province": null,
+    "district": null,
+    "location": "Butwal, Rupandehi",
+    "phone": "071-542248",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Bheri Hospital",
+    "province": null,
+    "district": null,
+    "location": "Nepalgunj, Banke",
+    "phone": "081-520120",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Rapti Academy of Health Sciences",
+    "province": null,
+    "district": null,
+    "location": "Ghorahi, Dang",
+    "phone": "082-563976",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Nepalgunj Medical College Teaching Hospital",
+    "province": null,
+    "district": null,
+    "location": "Kohalpur, Banke",
+    "phone": "081-540405",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Bhim Hospital",
+    "province": null,
+    "district": null,
+    "location": "Bhairahawa, Rupandehi",
+    "phone": "9849460217",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Karnali Academy of Health Sciences",
+    "province": "Karnali Province",
+    "district": "Jumla",
+    "location": "Jumla",
+    "phone": "087-520355",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Provincial Hospital",
+    "province": "Karnali Province",
+    "district": "Surkhet",
+    "location": "Birendranagar, Surkhet",
+    "phone": "083-520200",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Seti Provincial Hospital",
+    "province": "Sudurpashchim Province",
+    "district": "Kailali",
+    "location": "Dhangadhi, Kailali",
+    "phone": "091-521271",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Dadeldhura Hospital",
+    "province": "Sudurpashchim Province",
+    "district": "Dadeldhura",
+    "location": "Dadeldhura",
+    "phone": "096-410372",
+    "source": "User-provided list (not independently verified)"
+  },
+  {
+    "name": "Mahakali Hospital",
+    "province": "Sudurpashchim Province",
+    "district": "Kanchanpur",
+    "location": "Mahendranagar, Kanchanpur",
+    "phone": "9848780183",
+    "source": "User-provided list (not independently verified)"
+  }
+]

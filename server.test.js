@@ -39,6 +39,24 @@ test('emergency contacts include the supplied official numbers and source metada
   ));
 });
 
+test('hospital directory keeps the supplied records and explicit unknown location fields', () => {
+  const hospitals = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/hospitals.json'), 'utf8'));
+  assert.equal(hospitals.length, 39);
+  assert.ok(hospitals.every((hospital) =>
+    typeof hospital.name === 'string' &&
+    (hospital.province === null || typeof hospital.province === 'string') &&
+    (hospital.district === null || typeof hospital.district === 'string') &&
+    typeof hospital.location === 'string' &&
+    typeof hospital.phone === 'string' &&
+    /^[\d-]+$/.test(hospital.phone) &&
+    typeof hospital.source === 'string'
+  ));
+  assert.equal(hospitals[0].name, 'Bir Hospital');
+  assert.equal(hospitals[0].province, null);
+  assert.equal(hospitals.at(-1).name, 'Mahakali Hospital');
+  assert.equal(hospitals.at(-1).province, 'Sudurpashchim Province');
+});
+
 function station(overrides = {}) {
   return {
     id: 21,
