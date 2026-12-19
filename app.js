@@ -17,7 +17,7 @@
   };
   Object.assign(strings.en, {
     locationLabel: 'Choose a district or river',
-    locationHelp: 'Filter DHM gauge stations by the district or river reported by DHM.',
+    locationHelp: 'Select any Nepal district to view available DHM and BIPAD readings and verified reports.',
     prototypeBanner: 'Prototype — waiting for official DHM monitoring data.',
     mapEyebrow: 'EXPLORE YOUR AREA',
     mapTitle: 'Nepal flood monitoring map',
@@ -49,7 +49,7 @@
     mapWaiting: 'Waiting for official DHM river data…',
     prototypeConnected: 'Prototype — DHM station data connected. Not an emergency service.',
     mapUpdated: 'DHM station data received at {time}. Status is for monitored stations only.',
-    mapNoWarnings: 'No current station readings cross a DHM warning threshold. Unmonitored areas are not confirmed safe.',
+    mapNoWarnings: 'No classifiable fresh DHM station reading is at a warning or danger threshold. Stale or unknown readings do not confirm safety.',
     mapNoStations: 'No DHM monitoring stations are listed for this selection. This is not a safe-status report.',
     mapUnavailable: 'Live DHM river data is unavailable. The map shows no current risk status.',
     priorityLegend: 'Flood-affected locations (approximate area references)',
@@ -66,8 +66,8 @@
       ['East Nawalparasi', 'Downstream settlements along the Narayani River', 'Narayani']
     ],
     mapCounts: '{danger} at danger level · {warning} at warning level · {below} below warning · {unknown} unknown',
-    activeThresholds: '{count} station(s) at a DHM warning or danger threshold',
-    noAlertsTitle: 'No DHM warning threshold crossings in current station data',
+    activeThresholds: '{count} DHM gauge(s) at or above a published warning/danger threshold',
+    noAlertsTitle: 'No classifiable fresh DHM river reading is at a warning or danger threshold',
     weatherBusy: 'Checking official DHM rainfall stations…',
     rainfallEmpty: 'No current timestamped rainfall readings are available for this selection.',
     rainfallHeading: 'Rainfall observations from DHM',
@@ -104,7 +104,7 @@
   });
   Object.assign(strings.ne, {
     locationLabel: 'जिल्ला वा नदी छान्नुहोस्',
-    locationHelp: 'DHM ले दिएको जिल्ला वा नदीअनुसार मापन केन्द्र छान्नुहोस्।',
+    locationHelp: 'नेपालको कुनै पनि जिल्ला छानेर उपलब्ध DHM र BIPAD मापन तथा पुष्टि भएका प्रतिवेदन हेर्नुहोस्।',
     prototypeBanner: 'प्रोटोटाइप — आधिकारिक DHM निगरानी तथ्याङ्कको प्रतीक्षामा।',
     mapEyebrow: 'आफ्नो क्षेत्र हेर्नुहोस्',
     mapTitle: 'नेपाल बाढी निगरानी नक्सा',
@@ -136,7 +136,7 @@
     mapWaiting: 'आधिकारिक DHM नदी तथ्याङ्कको प्रतीक्षामा…',
     prototypeConnected: 'प्रोटोटाइप — DHM केन्द्रको तथ्याङ्क जोडिएको छ। यो आपत्कालीन सेवा होइन।',
     mapUpdated: 'DHM केन्द्रको तथ्याङ्क {time} मा प्राप्त भयो। स्थिति मापन केन्द्रमा मात्र लागू हुन्छ।',
-    mapNoWarnings: 'कुनै हालको मापनले DHM चेतावनी सीमा नाघेको छैन। निगरानी नभएका क्षेत्र सुरक्षित भएको पुष्टि हुँदैन।',
+    mapNoWarnings: 'वर्गीकरण गर्न मिल्ने ताजा DHM मापनमा चेतावनी वा खतरा सीमा पुगेको छैन। पुरानो वा अज्ञात मापनले सुरक्षा पुष्टि गर्दैन।',
     mapNoStations: 'यो छनोटका लागि DHM मापन केन्द्र सूचीमा छैन। यसले सुरक्षित भएको जनाउँदैन।',
     mapUnavailable: 'प्रत्यक्ष DHM नदी तथ्याङ्क उपलब्ध छैन। नक्साले हालको जोखिम स्थिति देखाउँदैन।',
     priorityLegend: 'बाढी प्रभावित स्थानहरू (अनुमानित क्षेत्र सन्दर्भ)',
@@ -153,8 +153,8 @@
       ['पूर्वी नवलपरासी', 'नारायणी नदीको तल्लो तटीय बस्ती', 'नारायणी']
     ],
     mapCounts: '{danger} खतरा तहमा · {warning} चेतावनी तहमा · {below} चेतावनीभन्दा तल · {unknown} अज्ञात',
-    activeThresholds: '{count} मापन केन्द्रमा DHM चेतावनी वा खतरा तह पुगेको छ',
-    noAlertsTitle: 'हालको DHM केन्द्र तथ्याङ्कमा चेतावनी सीमा नाघेको छैन',
+    activeThresholds: '{count} DHM मापन केन्द्रमा प्रकाशित चेतावनी वा खतरा सीमा पुगेको छ',
+    noAlertsTitle: 'वर्गीकरण गर्न मिल्ने ताजा DHM नदी मापन चेतावनी वा खतरा तहमा छैन',
     weatherBusy: 'आधिकारिक DHM वर्षा केन्द्र जाँच हुँदैछ…',
     rainfallEmpty: 'यो छनोटका लागि हालको समयसहितको वर्षा मापन उपलब्ध छैन।',
     rainfallHeading: 'DHM वर्षा मापन',
@@ -195,11 +195,11 @@
     bipadSummary: '{available} of 3 BIPAD feeds received',
     bipadRiverTitle: 'BIPAD river readings',
     bipadRainTitle: 'BIPAD rainfall readings',
-    bipadAlertTitle: 'Recent verified flood-related alerts',
+    bipadAlertTitle: 'Recent verified flood incident reports',
     bipadUnavailable: 'BIPAD data is unavailable or could not be verified.',
-    bipadRiverEmpty: 'No fresh, timestamped priority-area river readings are available. Older readings are hidden.',
-    bipadRainEmpty: 'No fresh, timestamped priority-area rainfall readings were returned.',
-    bipadAlertsEmpty: 'No recent verified flood-related alerts matched the priority locations. This is not a safety report.',
+    bipadRiverEmpty: 'No fresh, timestamped BIPAD river readings were returned for {district}.',
+    bipadRainEmpty: 'No fresh, timestamped BIPAD rainfall readings were returned for {district}.',
+    bipadAlertsEmpty: 'No recent verified BIPAD flood report was returned for {district}. This does not confirm there were no incidents.',
     bipadAlertUnavailable: 'BIPAD alerts are unavailable. Check the official portal directly.',
     bipadNoThreshold: 'No threshold status can be calculated from this reading.',
     bipadFreshness: 'Only readings no older than 30 minutes are classified.',
@@ -208,6 +208,7 @@
     bipadRelativeWithin: 'Within the range of {count} fresh, classified gauge(s) on the same river',
     bipadRelativeCaveat: 'Gauge baselines can differ; this comparison is not a flood warning or safety assessment.',
     bipadAlertSource: 'Verified BIPAD alert',
+    bipadAlertActive: 'Active',
     bipadRiverSource: 'BIPAD River API',
     bipadRainSource: 'BIPAD Rain API',
     bipadStatusReported: 'Status reported by BIPAD',
@@ -219,11 +220,11 @@
     bipadSummary: '३ मध्ये {available} BIPAD स्रोतबाट तथ्याङ्क प्राप्त',
     bipadRiverTitle: 'BIPAD नदी मापन',
     bipadRainTitle: 'BIPAD वर्षा मापन',
-    bipadAlertTitle: 'हालसालैका पुष्टि भएका बाढीसम्बन्धी सूचना',
+    bipadAlertTitle: 'हालसालैका पुष्टि भएका बाढी घटना प्रतिवेदन',
     bipadUnavailable: 'BIPAD तथ्याङ्क उपलब्ध छैन वा पुष्टि गर्न सकिएन।',
-    bipadRiverEmpty: 'प्राथमिकता क्षेत्रमा ताजा, समयसहितको नदी मापन छैन। पुराना मापन लुकाइएको छ।',
-    bipadRainEmpty: 'समय पुष्टि भएको ताजा प्राथमिकता क्षेत्रको वर्षा मापन प्राप्त भएन।',
-    bipadAlertsEmpty: 'प्राथमिकता स्थानसँग मिल्ने हालसालैको पुष्टि भएको बाढी सूचना छैन। यसले क्षेत्र सुरक्षित छ भन्ने जनाउँदैन।',
+    bipadRiverEmpty: '{district} का लागि समयसहितको ताजा BIPAD नदी मापन प्राप्त भएन।',
+    bipadRainEmpty: '{district} का लागि समयसहितको ताजा BIPAD वर्षा मापन प्राप्त भएन।',
+    bipadAlertsEmpty: '{district} का लागि हालसालैको पुष्टि भएको BIPAD बाढी प्रतिवेदन प्राप्त भएन। यसको अर्थ कुनै घटना भएको छैन भन्ने पुष्टि होइन।',
     bipadAlertUnavailable: 'BIPAD सूचना उपलब्ध छैन। आधिकारिक पोर्टलमा प्रत्यक्ष जाँच गर्नुहोस्।',
     bipadNoThreshold: 'यो मापनबाट चेतावनी तह गणना गर्न सकिएन।',
     bipadFreshness: '३० मिनेटभन्दा पुरानो नभएका मापनलाई मात्र वर्गीकरण गरिन्छ।',
@@ -232,15 +233,70 @@
     bipadRelativeWithin: 'सोही नदीका {count} ताजा, वर्गीकृत मापनको दायराभित्र',
     bipadRelativeCaveat: 'मापन केन्द्रका आधार फरक हुन सक्छन्; यो बाढी चेतावनी वा सुरक्षा मूल्याङ्कन होइन।',
     bipadAlertSource: 'BIPAD बाट पुष्टि भएको सूचना',
+    bipadAlertActive: 'सक्रिय',
     bipadRiverSource: 'BIPAD नदी API',
     bipadRainSource: 'BIPAD वर्षा API',
     bipadStatusReported: 'BIPAD ले दिएको स्थिति',
     viewBipad: 'BIPAD पोर्टल खोल्नुहोस्'
   });
+  Object.assign(strings.en, {
+    monitorTitle: 'DHM river stations & threshold alerts',
+    activeThresholds: '{count} DHM gauge(s) at or above a published warning/danger threshold',
+    noAlertsTitle: 'No classifiable fresh DHM river reading is at a warning or danger threshold',
+    rainfallEmpty: 'No fresh, timestamped DHM rainfall observations are available for {district}.',
+    mapNoStations: 'No DHM river stations are listed for this selection. This is not a safety report.',
+    bipadRiverEmpty: 'No fresh, timestamped BIPAD river readings were returned for {district}.',
+    bipadRainEmpty: 'No fresh, timestamped BIPAD rainfall readings were returned for {district}.',
+    bipadAlertsEmpty: 'No recent verified BIPAD flood report was returned for {district}. This does not confirm there were no incidents.',
+    districtNoRiverStations: 'No DHM river station is assigned to this district. Nearby stations are not available in the returned feed.',
+    nearbyGaugeNotice: 'No DHM river station is assigned inside this district. Showing {count} nearest gauge(s) within 50 km of its map center; these are nearby, not district readings.',
+    stationDistance: '{distance} km from the district center',
+    thresholdCaveat: 'These are threshold crossings calculated from DHM gauge readings, not separate DHM bulletin alerts. Check DHM bulletins directly.',
+    affectedSettlements: 'Settlements named in the report',
+    noSettlementsReported: 'The source did not provide a separate affected-settlement list.',
+    latestObservation: 'Latest observation'
+  });
+  Object.assign(strings.ne, {
+    monitorTitle: 'DHM नदी केन्द्र र सीमा चेतावनी',
+    activeThresholds: '{count} DHM मापन केन्द्रमा प्रकाशित चेतावनी वा खतरा सीमा पुगेको छ',
+    noAlertsTitle: 'वर्गीकरण गर्न मिल्ने ताजा DHM नदी मापन चेतावनी वा खतरा तहमा छैन',
+    rainfallEmpty: '{district} का लागि समयसहितको ताजा DHM वर्षा मापन उपलब्ध छैन।',
+    mapNoStations: 'यो छनोटका लागि DHM नदी मापन केन्द्र सूचीमा छैन। यसले सुरक्षित भएको जनाउँदैन।',
+    bipadRiverEmpty: '{district} का लागि समयसहितको ताजा BIPAD नदी मापन प्राप्त भएन।',
+    bipadRainEmpty: '{district} का लागि समयसहितको ताजा BIPAD वर्षा मापन प्राप्त भएन।',
+    bipadAlertsEmpty: '{district} का लागि हालसालैको पुष्टि भएको BIPAD बाढी प्रतिवेदन प्राप्त भएन। यसको अर्थ कुनै घटना भएको छैन भन्ने पुष्टि होइन।',
+    districtNoRiverStations: 'यो जिल्लामा DHM नदी मापन केन्द्र छैन। प्राप्त तथ्याङ्कमा नजिकका केन्द्र पनि छैनन्।',
+    nearbyGaugeNotice: 'यो जिल्लाभित्र DHM नदी मापन केन्द्र छैन। नक्साको केन्द्रबाट ५० किमिभित्रका {count} नजिकका केन्द्र देखाइएका छन्; यी नजिकका केन्द्र हुन्, जिल्लाभित्रका होइनन्।',
+    stationDistance: 'जिल्लाको केन्द्रबाट {distance} किमि',
+    thresholdCaveat: 'यी DHM मापनका आधारमा गणना गरिएका सीमा नाघेका अवस्था हुन्, छुट्टै DHM बुलेटिन चेतावनी होइनन्। DHM बुलेटिन प्रत्यक्ष जाँच गर्नुहोस्।',
+    affectedSettlements: 'प्रतिवेदनमा उल्लेखित बस्ती',
+    noSettlementsReported: 'स्रोतले प्रभावित बस्तीको छुट्टै सूची दिएको छैन।',
+    latestObservation: 'पछिल्लो मापन'
+  });
   const districtsNe = {
-    Chitwan: 'चितवन', Nuwakot: 'नुवाकोट', Rasuwa: 'रसुवा', Dhading: 'धादिङ',
-    Gorkha: 'गोरखा', Tanahun: 'तनहुँ', 'East Nawalparasi': 'पूर्वी नवलपरासी',
-    Nawalpur: 'नवलपुर', 'Nawalparasi East': 'पूर्वी नवलपरासी'
+    Achham: 'अछाम', Arghakhanchi: 'अर्घाखाँची', Baglung: 'बागलुङ', Baitadi: 'बैतडी',
+    Bajhang: 'बझाङ', Bajura: 'बाजुरा', Banke: 'बाँके', Bara: 'बारा',
+    Bardiya: 'बर्दिया', Bhaktapur: 'भक्तपुर', Bhojpur: 'भोजपुर', Chitwan: 'चितवन',
+    Dadeldhura: 'डडेल्धुरा', Dailekh: 'दैलेख', Dang: 'दाङ', Darchula: 'दार्चुला',
+    Dhading: 'धादिङ', Dhankuta: 'धनकुटा', Dhanusha: 'धनुषा', Dolakha: 'दोलखा',
+    Dolpa: 'डोल्पा', Doti: 'डोटी', 'East Nawalparasi': 'पूर्वी नवलपरासी',
+    'East Rukum': 'पूर्वी रुकुम', Gorkha: 'गोरखा', Gulmi: 'गुल्मी', Humla: 'हुम्ला',
+    Ilam: 'इलाम', Jajarkot: 'जाजरकोट', Jhapa: 'झापा', Jumla: 'जुम्ला',
+    Kailali: 'कैलाली', Kalikot: 'कालिकोट', Kanchanpur: 'कञ्चनपुर', Kapilvastu: 'कपिलवस्तु',
+    Kaski: 'कास्की', Kathmandu: 'काठमाडौं', Kavrepalanchok: 'काभ्रेपलाञ्चोक',
+    Kapilbastu: 'कपिलवस्तु', Khotang: 'खोटाङ', Lalitpur: 'ललितपुर', Lamjung: 'लमजुङ', Mahottari: 'महोत्तरी',
+    Makawanpur: 'मकवानपुर', Makwanpur: 'मकवानपुर', Manang: 'मनाङ', Morang: 'मोरङ', Mugu: 'मुगु',
+    Mustang: 'मुस्ताङ', Myagdi: 'म्याग्दी', Nawalpur: 'नवलपुर',
+    'Nawalparasi East': 'पूर्वी नवलपरासी', 'Nawalparasi West': 'पश्चिम नवलपरासी',
+    Nuwakot: 'नुवाकोट', Okhaldhunga: 'ओखलढुङ्गा', Palpa: 'पाल्पा', Panchthar: 'पाँचथर',
+    Parbat: 'पर्वत', Parsa: 'पर्सा', Pyuthan: 'प्युठान', Ramechhap: 'रामेछाप',
+    Rasuwa: 'रसुवा', Rautahat: 'रौतहट', Rolpa: 'रोल्पा', Rukum: 'रुकुम',
+    'Rukum East': 'पूर्वी रुकुम', 'Rukum West': 'पश्चिम रुकुम', 'West Rukum': 'पश्चिम रुकुम',
+    Rupandehi: 'रुपन्देही', Salyan: 'सल्यान', Sankhuwasabha: 'संखुवासभा', Sunsari: 'सुनसरी',
+    Saptari: 'सप्तरी', Sarlahi: 'सर्लाही', Sindhuli: 'सिन्धुली',
+    Sindhupalchok: 'सिन्धुपाल्चोक', Siraha: 'सिराहा', Solukhumbu: 'सोलुखुम्बु',
+    Surkhet: 'सुर्खेत', Syangja: 'स्याङ्जा', Tanahun: 'तनहुँ', Taplejung: 'ताप्लेजुङ',
+    Tehrathum: 'तेह्रथुम', Udayapur: 'उदयपुर', 'West Nawalparasi': 'पश्चिम नवलपरासी'
   };
   const riversNe = { Bhotekoshi: 'भोटेकोशी', 'Bhote Koshi': 'भोटेकोशी', Trishuli: 'त्रिशूली', Narayani: 'नारायणी', Koshi: 'कोशी', Karnali: 'कर्णाली', Bagmati: 'बागमती' };
   const districtNameOverrides = {
@@ -311,6 +367,11 @@
         option.textContent = language === 'ne' && districtsNe[option.value] ? districtsNe[option.value] : option.value;
       }
     });
+    updateDistrictOptions([
+      ...(latestRiverData?.stations ?? []),
+      ...(latestRainfallData?.stations ?? []),
+      ...(latestBipadRiverData?.stations ?? [])
+    ]);
     updateMapLabels();
     renderMonitoring();
   }
@@ -404,7 +465,6 @@
       });
       window.setTimeout(() => districtMap && districtMap.invalidateSize(), 0);
       updateMapLabels();
-      loadDistrictBoundaries();
     } catch (error) {
       $('#map-error').hidden = false;
       console.error('Unable to initialize the district map:', error);
@@ -432,6 +492,12 @@
       registerDistrictName('Nawalparasi East', 'East Nawalparasi');
       registerDistrictName('Nawalpur', 'East Nawalparasi');
       priorityLocations.forEach((location) => registerDistrictName(location.district));
+      updateDistrictOptions([
+        ...(latestRiverData?.stations ?? []),
+        ...(latestRainfallData?.stations ?? []),
+        ...(latestBipadRiverData?.stations ?? [])
+      ]);
+      if (!districtMap || !window.L) return;
       districtBoundaryLayer = window.L.geoJSON(data, {
         pane: 'districtBoundaries',
         style: (feature) => ({
@@ -478,7 +544,9 @@
     );
     if (!option) return;
     $('#district').value = option.value;
-    $('#map-district-search').value = option.dataset.labelEn || option.value;
+    $('#map-district-search').value = language === 'ne' && districtsNe[canonical]
+      ? districtsNe[canonical]
+      : option.dataset.labelEn || option.value;
     $('#district').dispatchEvent(new Event('change'));
   }
 
@@ -507,6 +575,64 @@
     return stations.filter((station) =>
       districtKey(canonicalDistrict(station.district)) === districtKey(selectedDistrict)
     );
+  }
+
+  function selectedDistrictLabel() {
+    const selection = $('#district').value;
+    if (!selection) return strings[language].noDistrict;
+    if (selection.startsWith('river:')) return selection.slice(6);
+    const district = canonicalDistrict(selection);
+    return language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+  }
+
+  function districtCenter(district) {
+    const layer = districtBoundaryLayers.get(canonicalDistrict(district));
+    if (layer?.getBounds().isValid()) {
+      const center = layer.getBounds().getCenter();
+      return { lat: center.lat, lon: center.lng };
+    }
+    const feature = districtFeatures.find((item) =>
+      districtKey(canonicalDistrict(item.properties.district)) === districtKey(canonicalDistrict(district))
+    );
+    if (!feature) return null;
+    const points = [];
+    const collect = (coordinates) => {
+      if (!Array.isArray(coordinates)) return;
+      if (coordinates.length >= 2 && Number.isFinite(coordinates[0]) && Number.isFinite(coordinates[1])) {
+        points.push(coordinates);
+        return;
+      }
+      coordinates.forEach(collect);
+    };
+    collect(feature.geometry.coordinates);
+    if (!points.length) return null;
+    const longitudes = points.map(([lon]) => lon);
+    const latitudes = points.map(([, lat]) => lat);
+    return {
+      lon: (Math.min(...longitudes) + Math.max(...longitudes)) / 2,
+      lat: (Math.min(...latitudes) + Math.max(...latitudes)) / 2
+    };
+  }
+
+  function distanceKm(left, right) {
+    const radians = (degrees) => degrees * Math.PI / 180;
+    const deltaLat = radians(right.lat - left.lat);
+    const deltaLon = radians(right.lon - left.lon);
+    const a = Math.sin(deltaLat / 2) ** 2 +
+      Math.cos(radians(left.lat)) * Math.cos(radians(right.lat)) * Math.sin(deltaLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function nearbyRiverStations(district, stations) {
+    const center = districtCenter(district);
+    if (!center) return [];
+    return stations
+      .filter((station) => Number.isFinite(station.lat) && Number.isFinite(station.lon))
+      .map((station) => ({ station, distance: distanceKm(center, { lat: station.lat, lon: station.lon }) }))
+      .filter(({ distance }) => distance <= 50)
+      .sort((left, right) => left.distance - right.distance)
+      .slice(0, 3)
+      .map(({ station, distance }) => ({ ...station, nearbyDistanceKm: Math.round(distance * 10) / 10 }));
   }
 
   function districtKey(district) {
@@ -577,6 +703,7 @@
     districtSearchOptions.replaceChildren();
     districts.forEach((district) => {
       const option = new Option(district);
+      option.label = districtsNe[district] || district;
       districtSearchOptions.append(option);
     });
     for (const river of rivers) {
@@ -589,7 +716,10 @@
     }
     if ([...select.options].some((option) => option.value === previous)) select.value = previous;
     if (document.activeElement !== $('#map-district-search')) {
-      $('#map-district-search').value = previous && !previous.startsWith('river:') ? previous : '';
+      const district = canonicalDistrict(previous);
+      $('#map-district-search').value = previous && !previous.startsWith('river:')
+        ? language === 'ne' && districtsNe[district] ? districtsNe[district] : previous
+        : '';
     }
   }
 
@@ -756,7 +886,7 @@
     $('#open-map-link').href = `https://www.openstreetmap.org/#map=${districtMap.getZoom()}/${center.lat}/${center.lng}`;
   }
 
-  function createStationCard(station, sourceLabel = 'DHM River Watch') {
+  function createStationCard(station, sourceLabel = strings[language].dhmRiverSource) {
     const card = document.createElement('article');
     card.className = 'alert-card';
     const level = document.createElement('span');
@@ -772,10 +902,18 @@
     details.textContent = `${strings[language].gaugeValue}: ${value}${station.warningLevel === null ? '' : ` · ${strings[language].warningThreshold}: ${station.warningLevel}`}${station.dangerLevel === null ? '' : ` · ${strings[language].dangerThreshold}: ${station.dangerLevel}`}`;
     const source = document.createElement('span');
     source.className = 'alert-source';
+    const districtName = canonicalDistrict(station.district);
+    const districtLabel = language === 'ne' && districtsNe[districtName] ? districtsNe[districtName] : districtName;
     const statusSource = station.statusSource === 'BIPAD-reported'
       ? ` · ${strings[language].bipadStatusReported}`
       : '';
-    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: ${sourceLabel}${statusSource}`;
+    const coordinates = Number.isFinite(station.lat) && Number.isFinite(station.lon)
+      ? ` · ${station.lat.toFixed(3)}, ${station.lon.toFixed(3)}`
+      : '';
+    const nearbyDistance = Number.isFinite(station.nearbyDistanceKm)
+      ? ` · ${strings[language].stationDistance.replace('{distance}', station.nearbyDistanceKm)}`
+      : '';
+    source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${districtLabel} · ` : ''}${strings[language].source}: ${sourceLabel}${statusSource}${coordinates}${nearbyDistance}`;
     copy.append(title, details, source);
     const observationAge = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
     if (
@@ -815,22 +953,30 @@
     const stations = selectedStations(latestRainfallData.stations).filter((station) => {
       const age = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
       return station.current && station.observedAt && age >= 0 && age <= staleAfterMs && station.value !== null;
-    });
+    }).sort((left, right) => Date.parse(right.observedAt) - Date.parse(left.observedAt));
     if (!stations.length) {
-      $('#rainfall-state span:last-child').textContent = strings[language].rainfallEmpty;
+      $('#rainfall-state span:last-child').textContent = strings[language].rainfallEmpty
+        .replace('{district}', selectedDistrictLabel());
       return;
     }
     $('#rainfall-state span:last-child').textContent = `${latestRainfallData.source} · ${strings[language].issued}: ${displayTime(latestRainfallData.generatedAt)}`;
-    stations.slice(0, 8).forEach((station) => {
+    stations.slice(0, $('#district').value ? 25 : 8).forEach((station) => {
       const item = document.createElement('li');
       const name = document.createElement('strong');
-      name.textContent = station.name;
+      const district = canonicalDistrict(station.district);
+      const districtName = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+      name.textContent = districtName ? `${station.name} · ${districtName}` : station.name;
       const value = document.createElement('span');
       value.textContent = `${station.value} ${station.unit}`;
       const time = document.createElement('time');
       time.dateTime = station.observedAt;
-      time.textContent = displayTime(station.observedAt);
-      item.append(name, value, time);
+      time.textContent = `${strings[language].latestObservation}: ${displayTime(station.observedAt)}`;
+      const source = document.createElement('small');
+      const coordinates = Number.isFinite(station.lat) && Number.isFinite(station.lon)
+        ? ` · ${station.lat.toFixed(3)}, ${station.lon.toFixed(3)}`
+        : '';
+      source.textContent = `${strings[language].source}: ${latestRainfallData.source}${coordinates}`;
+      item.append(name, value, time, source);
       list.append(item);
     });
   }
@@ -851,7 +997,8 @@
     if (!latestBipadRiverData) {
       $('#bipad-river-state').textContent = strings[language].bipadUnavailable;
     } else if (!riverStations.length) {
-      $('#bipad-river-state').textContent = strings[language].bipadRiverEmpty;
+      $('#bipad-river-state').textContent = strings[language].bipadRiverEmpty
+        .replace('{district}', selectedDistrictLabel());
     } else {
       $('#bipad-river-state').textContent = `${strings[language].bipadRiverSource} · ${strings[language].issued}: ${displayTime(latestBipadRiverData.generatedAt)} · ${strings[language].bipadFreshness}`;
       riverStations.slice(0, 25).forEach((station) => {
@@ -870,19 +1017,27 @@
     if (!latestBipadRainfallData) {
       $('#bipad-rain-state').textContent = strings[language].bipadUnavailable;
     } else if (!rainStations.length) {
-      $('#bipad-rain-state').textContent = strings[language].bipadRainEmpty;
+      $('#bipad-rain-state').textContent = strings[language].bipadRainEmpty
+        .replace('{district}', selectedDistrictLabel());
     } else {
       $('#bipad-rain-state').textContent = `${strings[language].bipadRainSource} · ${strings[language].issued}: ${displayTime(latestBipadRainfallData.generatedAt)}`;
       rainStations.slice(0, 25).forEach((station) => {
         const item = document.createElement('li');
         const name = document.createElement('strong');
-        name.textContent = `${station.name} · ${station.district}`;
+        const district = canonicalDistrict(station.district);
+        const districtName = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+        name.textContent = `${station.name} · ${districtName}`;
         const value = document.createElement('span');
         value.textContent = `${station.value} ${station.unit}`;
         const time = document.createElement('time');
         time.dateTime = station.observedAt;
-        time.textContent = displayTime(station.observedAt);
-        item.append(name, value, time);
+        time.textContent = `${strings[language].latestObservation}: ${displayTime(station.observedAt)}`;
+        const source = document.createElement('small');
+        const coordinates = Number.isFinite(station.lat) && Number.isFinite(station.lon)
+          ? ` · ${station.lat.toFixed(3)}, ${station.lon.toFixed(3)}`
+          : '';
+        source.textContent = `${strings[language].source}: ${latestBipadRainfallData.source}${coordinates}`;
+        item.append(name, value, time, source);
         rainfallList.append(item);
       });
     }
@@ -895,7 +1050,8 @@
     if (!latestBipadAlertsData) {
       $('#bipad-alert-state').textContent = strings[language].bipadAlertUnavailable;
     } else if (!alerts.length) {
-      $('#bipad-alert-state').textContent = strings[language].bipadAlertsEmpty;
+      $('#bipad-alert-state').textContent = strings[language].bipadAlertsEmpty
+        .replace('{district}', selectedDistrictLabel());
     } else {
       $('#bipad-alert-state').textContent = `${strings[language].bipadAlertSource} · ${strings[language].issued}: ${displayTime(latestBipadAlertsData.generatedAt)}`;
       alerts.slice(0, 20).forEach((alert) => {
@@ -903,14 +1059,24 @@
         card.className = 'alert-card';
         const badge = document.createElement('span');
         badge.className = 'alert-level bipad-verified';
-        badge.textContent = strings[language].bipadAlertSource;
+        badge.textContent = alert.active
+          ? `${strings[language].bipadAlertActive} · ${strings[language].bipadAlertSource}`
+          : strings[language].bipadAlertSource;
         const copy = document.createElement('div');
         copy.className = 'alert-copy';
         const title = document.createElement('h3');
         title.textContent = alert.title;
         const description = document.createElement('p');
-        description.textContent = `${alert.district} · ${alert.description || alert.type}`;
+        const district = canonicalDistrict(alert.district);
+        const districtName = language === 'ne' && districtsNe[district] ? districtsNe[district] : district;
+        description.textContent = `${districtName} · ${alert.description || alert.type}`;
         copy.append(title, description);
+        const settlements = document.createElement('span');
+        settlements.className = 'alert-source';
+        settlements.textContent = alert.affectedSettlements?.length
+          ? `${strings[language].affectedSettlements}: ${alert.affectedSettlements.join(', ')}`
+          : strings[language].noSettlementsReported;
+        copy.append(settlements);
         const time = document.createElement('time');
         time.className = 'alert-time';
         time.dateTime = alert.observedAt;
@@ -961,7 +1127,13 @@
       ...(latestBipadRiverData?.stations ?? [])
     ];
     updateDistrictOptions(allStations);
+    const selection = $('#district').value;
+    const districtSelected = selection && !selection.startsWith('river:');
     const stations = selectedStations(latestRiverData.stations);
+    const nearbyStations = districtSelected && !stations.length
+      ? nearbyRiverStations(selection, latestRiverData.stations)
+      : [];
+    const displayStations = stations.length ? stations : nearbyStations;
     const danger = stations.filter((station) => currentRiverStatus(station) === 'danger').length;
     const warning = stations.filter((station) => currentRiverStatus(station) === 'warning').length;
     const below = stations.filter((station) => currentRiverStatus(station) === 'below-warning').length;
@@ -970,17 +1142,37 @@
     setConnection(hasCurrent ? 'connected' : 'stale', hasCurrent ? 'connected' : 'stale');
     $('#feed-message').textContent = danger || warning
       ? strings[language].activeThresholds.replace('{count}', danger + warning)
-      : stations.length ? strings[language].noAlertsTitle : strings[language].mapNoStations;
-    $('#feed-description').textContent = stations.length
-      ? strings[language].mapCounts.replace('{danger}', danger).replace('{warning}', warning).replace('{below}', below).replace('{unknown}', unknown)
-      : strings[language].mapNoStations;
+      : districtSelected && !stations.length
+        ? nearbyStations.length
+          ? strings[language].nearbyGaugeNotice.replace('{count}', nearbyStations.length)
+          : strings[language].districtNoRiverStations
+        : stations.length ? strings[language].noAlertsTitle : strings[language].mapNoStations;
+    const counts = strings[language].mapCounts
+      .replace('{danger}', danger)
+      .replace('{warning}', warning)
+      .replace('{below}', below)
+      .replace('{unknown}', unknown);
+    $('#feed-description').textContent = `${stations.length ? counts : districtSelected && nearbyStations.length ? counts : strings[language].mapNoStations} ${strings[language].thresholdCaveat}`;
     $('#refresh-copy').textContent = strings[language].liveRefresh;
     meta.hidden = false;
-    meta.textContent = `${strings[language].source}: DHM River Watch · ${strings[language].issued}: ${displayTime(latestRiverData.generatedAt)}`;
+    meta.textContent = `${strings[language].source}: ${strings[language].dhmRiverSource} · ${strings[language].issued}: ${displayTime(latestRiverData.generatedAt)}`;
     mapStatus.textContent = stations.length
       ? `${strings[language].mapUpdated.replace('{time}', displayTime(latestRiverData.generatedAt))} ${danger || warning ? strings[language].mapCounts.replace('{danger}', danger).replace('{warning}', warning).replace('{below}', below).replace('{unknown}', unknown) : strings[language].mapNoWarnings}`
       : strings[language].mapNoStations;
-    if (danger || warning) {
+    if (districtSelected && displayStations.length) {
+      displayStations
+        .sort((left, right) => {
+          const order = { danger: 0, warning: 1, 'below-warning': 2, unknown: 3 };
+          return order[currentRiverStatus(left)] - order[currentRiverStatus(right)];
+        })
+        .slice(0, 30)
+        .forEach((station) => list.append(createStationCard(station)));
+    } else if (districtSelected) {
+      const noStations = document.createElement('p');
+      noStations.className = 'no-active-alerts';
+      noStations.textContent = strings[language].districtNoRiverStations;
+      list.append(noStations);
+    } else if (danger || warning) {
       stations.filter((station) => ['danger', 'warning'].includes(currentRiverStatus(station)))
         .sort((left, right) => (currentRiverStatus(left) === 'danger' ? -1 : 1) - (currentRiverStatus(right) === 'danger' ? -1 : 1))
         .forEach((station) => list.append(createStationCard(station)));
@@ -1045,7 +1237,9 @@
       data.sourceUrl.startsWith('https://bipadportal.gov.np/api/v1/alert/') &&
       typeof data.source === 'string' && Number.isFinite(Date.parse(data.generatedAt)) && Array.isArray(data.alerts) &&
       data.alerts.every((alert) => alert && typeof alert.title === 'string' &&
-        typeof alert.district === 'string' && Number.isFinite(Date.parse(alert.observedAt)));
+        typeof alert.district === 'string' && Number.isFinite(Date.parse(alert.observedAt)) &&
+        (alert.active === undefined || typeof alert.active === 'boolean') &&
+        (alert.affectedSettlements === undefined || Array.isArray(alert.affectedSettlements)));
   }
 
   function updateBanner(connected) {
@@ -1125,7 +1319,10 @@
   $('#refresh-button').addEventListener('click', checkMonitoring);
   $('#district').addEventListener('change', () => {
     const selected = $('#district').value;
-    $('#map-district-search').value = selected && !selected.startsWith('river:') ? selected : '';
+    const district = canonicalDistrict(selected);
+    $('#map-district-search').value = selected && !selected.startsWith('river:')
+      ? language === 'ne' && districtsNe[district] ? districtsNe[district] : selected
+      : '';
     updateMapLabels();
     renderMonitoring();
     fitMapToSelection();
@@ -1137,7 +1334,10 @@
       return;
     }
     const match = [...$('#district').options].find((option) =>
-      option.value && districtKey(canonicalDistrict(option.value)) === districtKey(canonicalDistrict(search))
+      option.value && (
+        districtKey(canonicalDistrict(option.value)) === districtKey(canonicalDistrict(search)) ||
+        districtsNe[canonicalDistrict(option.value)] === search
+      )
     );
     if (match) selectDistrict(match.value);
     else $('#map-district-search').value = $('#district').value;
@@ -1145,6 +1345,7 @@
   updateDistrictOptions([]);
   applyLanguage(language);
   initializeMap();
+  loadDistrictBoundaries();
   checkMonitoring();
   const timer = window.setInterval(() => {
     if (document.visibilityState === 'visible') {

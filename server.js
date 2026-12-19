@@ -9,32 +9,35 @@ const MAX_OBSERVATION_AGE_MS = 30 * 60 * 1000;
 const MAX_ALERT_AGE_MS = 24 * 60 * 60 * 1000;
 const DHM_GAUGE_URL = 'https://dhm.gov.np/home/getAPIData/3';
 const BIPAD_API = 'https://bipadportal.gov.np/api/v1';
-const PRIORITY_LOCATION_RADIUS_KM = 25;
-const PRIORITY_DISTRICTS = [
-  { name: 'Rasuwa', aliases: ['rasuwa', 'rasuwagadhi', 'timure', 'syafrubesi'] },
-  { name: 'Nuwakot', aliases: ['nuwakot', 'bidur', 'belkotgadhi'] },
-  { name: 'Dhading', aliases: ['dhading', 'galchhi', 'galchi', 'gajuri', 'benighat', 'rorang'] },
-  { name: 'Gorkha', aliases: ['gorkha', 'shahid lakhan', 'gandaki'] },
-  { name: 'Chitwan', aliases: ['chitwan', 'ichchhakamana', 'ichchhya kamana'] },
-  { name: 'Tanahun', aliases: ['tanahun', 'devghat', 'aanbukhaireni', 'aanbu khaireni'] },
-  { name: 'East Nawalparasi', aliases: ['east nawalparasi', 'nawalparasi east', 'nawalpur'] }
-];
-const PRIORITY_PLACES = [
-  { district: 'Rasuwa', name: 'Rasuwagadhi', lat: 28.285, lon: 85.369 },
-  { district: 'Rasuwa', name: 'Timure', lat: 28.254, lon: 85.375 },
-  { district: 'Rasuwa', name: 'Syafrubesi', lat: 28.166, lon: 85.364 },
-  { district: 'Nuwakot', name: 'Bidur', lat: 27.902, lon: 85.166 },
-  { district: 'Nuwakot', name: 'Belkotgadhi', lat: 27.862, lon: 85.075 },
-  { district: 'Dhading', name: 'Galchhi', lat: 27.819, lon: 84.934 },
-  { district: 'Dhading', name: 'Gajuri', lat: 27.770, lon: 84.879 },
-  { district: 'Dhading', name: 'Benighat-Rorang', lat: 27.783, lon: 84.806 },
-  { district: 'Gorkha', name: 'Gandaki', lat: 27.923, lon: 84.771 },
-  { district: 'Gorkha', name: 'Shahid Lakhan', lat: 27.880, lon: 84.730 },
-  { district: 'Chitwan', name: 'Ichchhakamana', lat: 27.740, lon: 84.570 },
-  { district: 'Tanahun', name: 'Devghat', lat: 27.720, lon: 84.420 },
-  { district: 'Tanahun', name: 'Aanbukhaireni', lat: 27.870, lon: 84.530 },
-  { district: 'East Nawalparasi', name: 'Narayani downstream', lat: 27.640, lon: 84.080 }
-];
+const DISTRICT_FEATURES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'data/nepal-districts.geojson'), 'utf8')
+).features;
+const DISTRICT_NAME_OVERRIDES = {
+  CHITAWAN: 'Chitwan',
+  KABHREPALANCHOK: 'Kavrepalanchok',
+  NAWALPARASI_E: 'East Nawalparasi',
+  NAWALPARASI_W: 'West Nawalparasi',
+  RUKUM_E: 'East Rukum',
+  RUKUM_W: 'West Rukum',
+  TANAHU: 'Tanahun',
+  TERHATHUM: 'Tehrathum'
+};
+const districtNamesByKey = new Map();
+const districtKey = (value) => String(value || '').toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+for (const feature of DISTRICT_FEATURES) {
+  const rawName = feature.properties.district;
+  const name = DISTRICT_NAME_OVERRIDES[rawName.toLocaleUpperCase()] ||
+    rawName.toLocaleLowerCase().replace(/[_-]+/g, ' ').replace(/(^|[\s])([a-z])/g, (_, separator, letter) =>
+      `${separator}${letter.toLocaleUpperCase()}`
+    );
+  districtNamesByKey.set(districtKey(rawName), name);
+  districtNamesByKey.set(districtKey(name), name);
+}
+for (const [alias, name] of [
+  ['Nawalpur', 'East Nawalparasi'],
+  ['Nawalparasi East', 'East Nawalparasi'],
+  ['Nawalparasi West', 'West Nawalparasi']
+]) districtNamesByKey.set(districtKey(alias), name);
 
 function numberOrNull(value) {
   if (typeof value !== 'number' && typeof value !== 'string') return null;
@@ -72,40 +75,6 @@ function textValue(value) {
   return '';
 }
 
-function priorityDistrictFor(record) {
-  const station = record.station && typeof record.station === 'object' ? record.station : {};
-  const district = textValue(
-    record.district ?? record.districtName ?? record.district_name ??
-    station.district ?? station.districtName ?? station.district_name
-  ).toLocaleLowerCase();
-  const description = [
-    record.title, record.description, record.stationName, record.station_name,
-    record.location, record.place, station.title, station.name, station.location
-  ].map(textValue).join(' ').toLocaleLowerCase();
-  for (const entry of PRIORITY_DISTRICTS) {
-    if (entry.aliases.some((alias) =>
-      district === alias || description.includes(alias)
-    )) return entry.name;
-  }
-  const { lat, lon } = coordinatesFrom(record);
-  if (lat === null || lon === null) return '';
-  const closest = PRIORITY_PLACES
-    .map((place) => ({ place, distance: distanceKm(lat, lon, place.lat, place.lon) }))
-    .sort((left, right) => left.distance - right.distance)[0];
-  return closest && closest.distance <= PRIORITY_LOCATION_RADIUS_KM
-    ? closest.place.district
-    : '';
-}
-
-function distanceKm(lat1, lon1, lat2, lon2) {
-  const radians = (degrees) => degrees * Math.PI / 180;
-  const deltaLat = radians(lat2 - lat1);
-  const deltaLon = radians(lon2 - lon1);
-  const a = Math.sin(deltaLat / 2) ** 2 +
-    Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(deltaLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 function coordinatesFrom(record) {
   const station = record.station && typeof record.station === 'object' ? record.station : {};
   const point = record.point ?? record.geometry ?? station.point ?? station.geometry;
@@ -117,6 +86,56 @@ function coordinatesFrom(record) {
     lat: numberOrNull(record.latitude ?? record.lat ?? station.latitude ?? station.lat),
     lon: numberOrNull(record.longitude ?? record.lon ?? record.lng ?? station.longitude ?? station.lon ?? station.lng)
   };
+}
+
+function pointInRing(lon, lat, ring) {
+  if (!Array.isArray(ring) || ring.length < 3) return false;
+  let inside = false;
+  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index++) {
+    const [currentLon, currentLat] = ring[index];
+    const [previousLon, previousLat] = ring[previous];
+    const cross = (lon - currentLon) * (previousLat - currentLat) -
+      (lat - currentLat) * (previousLon - currentLon);
+    if (
+      Math.abs(cross) < 1e-10 &&
+      lon >= Math.min(currentLon, previousLon) && lon <= Math.max(currentLon, previousLon) &&
+      lat >= Math.min(currentLat, previousLat) && lat <= Math.max(currentLat, previousLat)
+    ) return true;
+    if (
+      (currentLat > lat) !== (previousLat > lat) &&
+      lon < (previousLon - currentLon) * (lat - currentLat) / (previousLat - currentLat) + currentLon
+    ) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonContains(polygon, lon, lat) {
+  return Boolean(polygon?.length && pointInRing(lon, lat, polygon[0]) &&
+    !polygon.slice(1).some((hole) => pointInRing(lon, lat, hole)));
+}
+
+function districtAtCoordinates(lat, lon) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '';
+  const feature = DISTRICT_FEATURES.find(({ geometry }) => {
+    if (geometry.type === 'Polygon') return polygonContains(geometry.coordinates, lon, lat);
+    if (geometry.type === 'MultiPolygon') {
+      return geometry.coordinates.some((polygon) => polygonContains(polygon, lon, lat));
+    }
+    return false;
+  });
+  return feature
+    ? districtNamesByKey.get(districtKey(feature.properties.district)) || ''
+    : '';
+}
+
+function districtFromRecord(record, lat = null, lon = null) {
+  const station = record.station && typeof record.station === 'object' ? record.station : {};
+  const reportedName = textValue(
+    record.district ?? record.districtName ?? record.district_name ??
+    station.district ?? station.districtName ?? station.district_name
+  ).replace(/\s+district$/i, '').trim();
+  return districtNamesByKey.get(districtKey(reportedName)) ||
+    districtAtCoordinates(lat, lon);
 }
 
 function classifyRiverLevel(level, warningLevel, dangerLevel, observedAt, now) {
@@ -170,7 +189,7 @@ function normalizeRiverStations(payload, now = Date.now()) {
       id: String(station.id ?? station.station_id ?? `${lat},${lon}`),
       name: String(station.name ?? station.station_name ?? 'Unnamed DHM station'),
       river: String(station.river_name ?? station.riverName ?? ''),
-      district: String(station.district ?? ''),
+      district: districtFromRecord(station, lat, lon),
       basin: String(station.basin ?? ''),
       lat,
       lon,
@@ -189,9 +208,9 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
 
   const stations = rows.slice(0, 1000).flatMap((reading) => {
     if (!reading || typeof reading !== 'object') return [];
-    const district = priorityDistrictFor(reading);
-    if (!district) return [];
     const { lat, lon } = coordinatesFrom(reading);
+    const district = districtFromRecord(reading, lat, lon);
+    if (!district) return [];
     const observedAt = dateOrNull(reading.waterLevelOn ?? reading.water_level_on);
     const rawLevel = numberOrNull(reading.waterLevel ?? reading.water_level);
     const level = rawLevel !== null && rawLevel < -1000 ? null : rawLevel;
@@ -221,7 +240,6 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
       comparisonRiver
     }];
   });
-  if (!stations.length) throw new Error('BIPAD river readings could not be matched to the priority districts');
   return stations.map(({ comparisonRiver, ...station }) => {
     if (
       station.status !== 'unknown' ||
@@ -281,6 +299,7 @@ function normalizeRainfallStations(payload, now = Date.now()) {
     const value = numberOrNull(
       observation.value ?? station.value ?? station.rainfall ?? station.rainfall_mm
     );
+    const district = districtFromRecord(station, lat, lon);
     const unit = String(station.unit ?? station.units ?? 'mm');
     const rawStatus = textValue(station.status).toLocaleLowerCase().replace(/\s+/g, ' ');
     const averages = Array.isArray(station.averages) ? station.averages : [];
@@ -296,7 +315,7 @@ function normalizeRainfallStations(payload, now = Date.now()) {
     return [{
       id: String(station.id ?? station.station_id ?? `${lat},${lon}`),
       name: String(station.name ?? station.station_name ?? 'Unnamed DHM station'),
-      district: String(station.district ?? ''),
+      district,
       basin: String(station.basin ?? ''),
       lat,
       lon,
@@ -315,7 +334,8 @@ function normalizeBipadRainfallStations(payload, now = Date.now()) {
 
   const stations = rows.slice(0, 1000).flatMap((reading) => {
     if (!reading || typeof reading !== 'object') return [];
-    const district = priorityDistrictFor(reading);
+    const { lat, lon } = coordinatesFrom(reading);
+    const district = districtFromRecord(reading, lat, lon);
     if (!district) return [];
     const observedAt = dateOrNull(reading.measuredOn ?? reading.measured_on);
     const averages = Array.isArray(reading.averages) ? reading.averages : [];
@@ -326,15 +346,14 @@ function normalizeBipadRainfallStations(payload, now = Date.now()) {
       id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
       name: textValue(reading.title ?? reading.stationName ?? reading.station_name ?? reading.station) || 'Unnamed BIPAD rain gauge',
       district,
-      lat: coordinatesFrom(reading).lat,
-      lon: coordinatesFrom(reading).lon,
+      lat,
+      lon,
       value,
       unit: 'mm / 1h',
       observedAt,
       current: value !== null && observedAt !== null && age >= 0 && age <= MAX_OBSERVATION_AGE_MS
     }];
   });
-  if (!stations.length) throw new Error('BIPAD rainfall readings could not be matched to the priority districts');
   return stations;
 }
 
@@ -344,22 +363,42 @@ function normalizeBipadAlerts(payload, now = Date.now()) {
 
   return rows.slice(0, 1000).flatMap((alert) => {
     if (!alert || alert.verified !== true) return [];
-    const district = priorityDistrictFor(alert);
+    const { lat, lon } = coordinatesFrom(alert);
+    const district = districtFromRecord(alert, lat, lon);
     if (!district) return [];
+    const state = textValue(alert.status).toLocaleLowerCase();
+    const explicitlyActive = alert.active === true ||
+      alert.isActive === true ||
+      ['active', 'open', 'ongoing'].includes(state);
+    if (
+      alert.active === false ||
+      alert.isActive === false ||
+      ['closed', 'expired', 'inactive', 'resolved', 'completed'].includes(state)
+    ) return [];
+    const endedAt = dateOrNull(
+      alert.endedOn ?? alert.ended_on ?? alert.resolvedOn ?? alert.resolved_on
+    );
+    if (endedAt && Date.parse(endedAt) <= now) return [];
     const type = textValue(alert.referenceType ?? alert.reference_type ?? alert.hazard ?? alert.type).toLocaleLowerCase();
     const title = textValue(alert.title ?? alert.name);
     const description = textValue(alert.description);
     if (!/(river|flood|inundat|बाढी|नदी)/i.test(`${type} ${title} ${description}`)) return [];
     const observedAt = dateOrNull(alert.startedOn ?? alert.started_on ?? alert.createdOn ?? alert.created_on);
     const age = observedAt ? now - Date.parse(observedAt) : Infinity;
-    if (age < 0 || age > MAX_ALERT_AGE_MS) return [];
-    const { lat, lon } = coordinatesFrom(alert);
+    if (age < 0 || (age > MAX_ALERT_AGE_MS && !explicitlyActive)) return [];
+    const affectedSettlements = alert.affectedSettlements ?? alert.affected_settlements ??
+      alert.affectedPlaces ?? alert.affected_places ?? alert.settlements;
+    const affectedSettlementNames = (Array.isArray(affectedSettlements) ? affectedSettlements : [affectedSettlements])
+      .map(textValue)
+      .filter(Boolean);
     return [{
       id: String(alert.id ?? `${district}:${title}:${observedAt}`),
       title: title || 'Verified BIPAD flood-related alert',
       description,
       district,
       type: type || 'flood',
+      active: explicitlyActive,
+      affectedSettlements: [...new Set(affectedSettlementNames)],
       observedAt,
       lat: lat !== null && lat >= 26 && lat <= 31.5 ? lat : null,
       lon: lon !== null && lon >= 80 && lon <= 89.5 ? lon : null
@@ -450,7 +489,7 @@ async function getBipadRainfallStations() {
 }
 
 async function getBipadAlerts() {
-  const url = `${BIPAD_API}/alert/?limit=100&ordering=-createdOn&format=json`;
+  const url = `${BIPAD_API}/alert/?limit=500&ordering=-createdOn&format=json`;
   const payload = await fetchOfficialJson(url);
   return {
     source: 'BIPAD Portal verified alerts',

@@ -152,7 +152,7 @@ test('rainfall markers use only explicit source classifications and preserve unk
   assert.deepEqual(rows.map((row) => row.status), ['danger', 'warning', 'unknown', 'unknown']);
 });
 
-test('BIPAD river readings use their own timestamped levels and only match priority areas', () => {
+test('BIPAD river readings are classified for any named district, including stale observations', () => {
   const rows = normalizeBipadRiverStations({
     results: [
       {
@@ -186,12 +186,13 @@ test('BIPAD river readings use their own timestamped levels and only match prior
     ]
   }, now);
 
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 3);
   assert.equal(rows[0].district, 'Nuwakot');
   assert.equal(rows[0].status, 'danger');
   assert.equal(rows[0].lat, 27.9);
   assert.equal(rows[0].lon, 85.16);
-  assert.equal(rows[1].status, 'unknown');
+  assert.equal(rows[1].district, 'Bardiya');
+  assert.equal(rows[2].status, 'unknown');
 });
 
 test('BIPAD live river feed excludes stale, untimed, and valueless readings', () => {
@@ -215,7 +216,7 @@ test('BIPAD live river feed excludes stale, untimed, and valueless readings', ()
   assert.deepEqual(filterFreshBipadRiverStations(rows, now).map((row) => row.id), ['21']);
 });
 
-test('BIPAD numeric district IDs are resolved from nearby priority-place coordinates', () => {
+test('BIPAD numeric district IDs are resolved from district boundaries nationwide', () => {
   const rows = normalizeBipadRiverStations({
     results: [
       {
@@ -243,9 +244,17 @@ test('BIPAD numeric district IDs are resolved from nearby priority-place coordin
     ]
   }, now);
 
-  assert.equal(rows.length, 1);
+  assert.equal(rows.length, 2);
   assert.equal(rows[0].district, 'Nuwakot');
   assert.equal(rows[0].status, 'danger');
+  assert.ok(rows[1].district);
+  assert.notEqual(rows[1].district, 'Nuwakot');
+});
+
+test('unlocated BIPAD records return empty district data instead of a source failure', () => {
+  const record = { id: 700, title: 'Unlocated record', district: 999 };
+  assert.deepEqual(normalizeBipadRiverStations([record], now), []);
+  assert.deepEqual(normalizeBipadRainfallStations([record], now), []);
 });
 
 test('BIPAD-reported status fills missing thresholds only for fresh readings with a numeric level', () => {
@@ -368,6 +377,7 @@ test('BIPAD rainfall uses the hourly interval and observed time', () => {
   const rows = normalizeBipadRainfallStations({
     results: [{
       title: 'Rain gauge at Ichchhakamana',
+      district: 'Chitwan',
       measuredOn: '2026-12-18T08:55:00+05:45',
       averages: [
         { interval: 1, value: '8.5' },
@@ -385,24 +395,36 @@ test('BIPAD rainfall uses the hourly interval and observed time', () => {
 
 test('BIPAD latest rain-station readings map using GeoJSON location and interval averages', () => {
   const rows = normalizeBipadRainfallStations({
-    results: [{
-      id: 88,
-      station: 88,
-      title: 'AWS station',
-      district: 999,
-      point: { type: 'Point', coordinates: [84.57, 27.74] },
-      measuredOn: '2026-12-18T08:55:00+05:45',
-      averages: [{ interval: 1, value: '6.25' }]
-    }]
+    results: [
+      {
+        id: 88,
+        station: 88,
+        title: 'AWS station',
+        district: 999,
+        point: { type: 'Point', coordinates: [84.57, 27.74] },
+        measuredOn: '2026-12-18T08:55:00+05:45',
+        averages: [{ interval: 1, value: '6.25' }]
+      },
+      {
+        id: 89,
+        title: 'Bardiya rain gauge',
+        district: 999,
+        point: { type: 'Point', coordinates: [81.7, 28.35] },
+        measuredOn: '2026-12-18T08:55:00+05:45',
+        averages: [{ interval: 1, value: '4.5' }]
+      }
+    ]
   }, now);
 
-  assert.equal(rows.length, 1);
+  assert.equal(rows.length, 2);
   assert.equal(rows[0].district, 'Chitwan');
   assert.equal(rows[0].value, 6.25);
   assert.equal(rows[0].current, true);
+  assert.equal(rows[1].district, 'Bardiya');
+  assert.equal(rows[1].value, 4.5);
 });
 
-test('BIPAD alerts require verification, flood relevance, priority-area match, and freshness', () => {
+test('BIPAD flood reports require verification, a Nepal district, and current timestamps', () => {
   const alerts = normalizeBipadAlerts({
     results: [
       {
@@ -412,6 +434,34 @@ test('BIPAD alerts require verification, flood relevance, priority-area match, a
         district: 'Nuwakot',
         verified: true,
         startedOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 5,
+        title: 'River flooding reported near Gulariya',
+        referenceType: 'river',
+        district: 70,
+        point: { type: 'Point', coordinates: [81.7, 28.35] },
+        verified: true,
+        startedOn: '2026-12-18T08:55:00+05:45',
+        affectedSettlements: ['Gulariya', 'Rajapur']
+      },
+      {
+        id: 6,
+        title: 'Flood report in Bardiya',
+        referenceType: 'river',
+        district: 'Bardiya',
+        verified: true,
+        active: false,
+        startedOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 7,
+        title: 'Ongoing river flood in Bardiya',
+        referenceType: 'river',
+        district: 'Bardiya',
+        verified: true,
+        status: 'active',
+        startedOn: '2026-12-17T00:00:00+05:45'
       },
       {
         id: 2,
@@ -440,7 +490,11 @@ test('BIPAD alerts require verification, flood relevance, priority-area match, a
     ]
   }, now);
 
-  assert.equal(alerts.length, 1);
+  assert.equal(alerts.length, 3);
   assert.equal(alerts[0].id, '1');
   assert.equal(alerts[0].district, 'Nuwakot');
+  assert.equal(alerts[1].district, 'Bardiya');
+  assert.deepEqual(alerts[1].affectedSettlements, ['Gulariya', 'Rajapur']);
+  assert.equal(alerts[2].id, '7');
+  assert.equal(alerts[2].active, true);
 });
