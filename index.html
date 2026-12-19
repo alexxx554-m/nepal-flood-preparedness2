@@ -27,7 +27,7 @@
       </a>
       <nav class="header-actions" aria-label="Page controls">
         <button type="button" class="emergency-open-button" id="open-emergency-dialog" data-i18n="emergencyLink">Emergency contacts</button>
-        <a class="nav-link" href="#hospitals" data-i18n="hospitalNav">Hospitals</a>
+        <button type="button" class="hospital-open-button" id="open-hospital-dialog" data-i18n="hospitalNav">Health Facilities</button>
         <a class="nav-link" href="#prepare" data-i18n="prepareLink">Prepare</a>
         <a class="nav-link" href="#sources" data-i18n="sourcesLink">Information sources</a>
         <div class="language-switch" role="group" aria-label="Language">
@@ -56,6 +56,25 @@
         <p class="emergency-directory-state" id="emergency-directory-state" role="status" aria-live="polite" data-i18n="emergencyLoading">Loading emergency contacts…</p>
         <div class="emergency-contact-grid" id="emergency-contact-list"></div>
         <p class="emergency-note" data-i18n="emergencyNote">Contact official emergency services directly. Availability and response may vary by location; this directory does not guarantee service coverage.</p>
+      </section>
+    </dialog>
+
+    <dialog class="emergency-dialog hospital-dialog" id="hospital-dialog" aria-labelledby="hospital-title">
+      <section class="hospital-section" id="hospitals">
+        <div class="hospital-heading">
+          <div>
+            <p class="eyebrow" data-i18n="hospitalEyebrow">HOSPITAL DIRECTORY</p>
+            <h2 id="hospital-title" data-i18n="hospitalTitle">Hospitals &amp; Healthcare</h2>
+            <p class="hospital-intro" data-i18n="hospitalIntro">Browse hospital contact numbers by name or location.</p>
+          </div>
+          <button type="button" class="emergency-dialog-close" id="close-hospital-dialog" data-i18n="emergencyClose">Close</button>
+        </div>
+        <label class="hospital-search-label" for="hospital-search" data-i18n="hospitalSearchLabel">Search hospitals</label>
+        <input class="hospital-search" id="hospital-search" type="search" autocomplete="off" data-i18n-placeholder="hospitalSearchPlaceholder" placeholder="Search by hospital name, district or location">
+        <p class="hospital-directory-state" id="hospital-directory-state" role="status" aria-live="polite" data-i18n="hospitalLoading">Loading hospital contacts…</p>
+        <div class="hospital-card-grid" id="hospital-list"></div>
+        <p class="hospital-note" data-i18n="hospitalNote">These are hospital contact numbers, not guaranteed emergency hotlines. Confirm contact details where necessary.</p>
+        <p class="hospital-references" data-i18n="hospitalReferences">Suggested sources for confirming details: Ministry of Health – Free Health Dashboard; Koshi Province – Official hospital directory; Bagmati Province – Hospitals and health offices; HEOC – Hub hospital contact directory; United Mission Nepal – Hospital contacts.</p>
       </section>
     </dialog>
 
@@ -197,22 +216,6 @@
           </section>
           <a class="bipad-link" href="https://bipadportal.gov.np/realtime/" target="_blank" rel="noopener noreferrer" data-i18n="viewBipad">Open BIPAD Portal</a>
         </div>
-      </section>
-
-      <section class="hospital-section" id="hospitals" aria-labelledby="hospital-title">
-        <div class="hospital-heading">
-          <div>
-            <p class="eyebrow" data-i18n="hospitalEyebrow">HOSPITAL DIRECTORY</p>
-            <h2 id="hospital-title" data-i18n="hospitalTitle">Hospitals &amp; Healthcare</h2>
-            <p class="hospital-intro" data-i18n="hospitalIntro">Browse hospital contact numbers by name or location.</p>
-          </div>
-        </div>
-        <label class="hospital-search-label" for="hospital-search" data-i18n="hospitalSearchLabel">Search hospitals</label>
-        <input class="hospital-search" id="hospital-search" type="search" autocomplete="off" data-i18n-placeholder="hospitalSearchPlaceholder" placeholder="Search by hospital name, district or location">
-        <p class="hospital-directory-state" id="hospital-directory-state" role="status" aria-live="polite" data-i18n="hospitalLoading">Loading hospital contacts…</p>
-        <div class="hospital-card-grid" id="hospital-list"></div>
-        <p class="hospital-note" data-i18n="hospitalNote">These are hospital contact numbers, not guaranteed emergency hotlines. Confirm contact details where necessary.</p>
-        <p class="hospital-references" data-i18n="hospitalReferences">Suggested sources for confirming details: Ministry of Health – Free Health Dashboard; Koshi Province – Official hospital directory; Bagmati Province – Hospitals and health offices; HEOC – Hub hospital contact directory; United Mission Nepal – Hospital contacts.</p>
       </section>
 
       <section class="trust-strip" id="sources" aria-label="Information standards">

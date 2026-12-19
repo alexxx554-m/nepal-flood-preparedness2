@@ -45,3 +45,7 @@ body.lang-ne{font-family:'Noto Sans Devanagari','DM Sans',sans-serif}.lang-ne .i
 @media(max-width:1200px){.hospital-section{margin-left:28px;margin-right:28px}}
 @media(max-width:760px){.hospital-section{margin:0 18px 22px;padding:17px}.hospital-heading h2{font-size:23px}.hospital-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hospital-card{padding:13px}.hospital-card h3{font-size:13px}}
 @media(max-width:480px){.hospital-card-grid{grid-template-columns:1fr}}
+.hospital-open-button{border:0;border-radius:8px;padding:9px 12px;background:var(--green-dark);color:#fff;font:700 12px 'DM Sans','Noto Sans Devanagari',sans-serif;cursor:pointer;white-space:nowrap}.hospital-open-button:hover{background:#185344}.hospital-open-button:focus-visible,.hospital-dialog .emergency-dialog-close:focus-visible{outline:3px solid #8cc9b3;outline-offset:3px}.hospital-dialog{width:min(1120px,calc(100vw - 32px))}.hospital-dialog .hospital-section{max-width:none;margin:0;padding:24px;border:0;border-radius:0;box-shadow:none}.hospital-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+@media(max-width:1200px){.hospital-dialog .hospital-section{margin:0}}
+@media(max-width:760px){.hospital-dialog{width:calc(100vw - 24px);max-height:calc(100vh - 24px)}.hospital-dialog .hospital-section{padding:17px}.hospital-heading{gap:10px}.hospital-open-button{padding:9px 10px}}
+@media(max-width:480px){.hospital-heading{align-items:flex-start}.hospital-dialog .emergency-dialog-close{padding:7px 9px}}

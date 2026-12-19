@@ -57,6 +57,17 @@ test('hospital directory keeps the supplied records and explicit unknown locatio
   assert.equal(hospitals.at(-1).province, 'Sudurpashchim Province');
 });
 
+test('health facilities open the hospital list in a separate dialog', () => {
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const mainStart = html.indexOf('<main id="home">');
+  const hospitalDialog = html.indexOf('<dialog class="emergency-dialog hospital-dialog" id="hospital-dialog"');
+  assert.notEqual(hospitalDialog, -1);
+  assert.ok(hospitalDialog < mainStart);
+  assert.match(html, /id="open-hospital-dialog" data-i18n="hospitalNav"/);
+  assert.match(html, /id="close-hospital-dialog"/);
+  assert.doesNotMatch(html, /href="#hospitals"/);
+});
+
 function station(overrides = {}) {
   return {
     id: 21,

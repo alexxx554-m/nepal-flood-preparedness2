@@ -56,6 +56,7 @@ The GitHub Actions workflow `.github/workflows/deploy.yml` creates a `production
 - `config.js` — same-origin monitoring API paths and polling interval
 - `server.js` — static server, district matching and fixed-host DHM/BIPAD proxies with strict parsing
 - `data/emergency-contacts.json` — bilingual emergency service numbers, verification dates and source URLs
+- `data/hospitals.json` — locally bundled hospital contact directory shown in the Health Facilities dialog
 - `server.test.js` — offline tests for all 77 district boundaries, district matching, thresholds, timestamps and verified flood reports
 - `render.yaml` — Render Blueprint for the free prototype web service
 - `.github/workflows/deploy.yml` — manually triggered Render deployment recorded in GitHub

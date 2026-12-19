@@ -274,7 +274,7 @@
     latestObservation: 'पछिल्लो मापन'
   });
   Object.assign(strings.en, {
-    hospitalNav: 'Hospitals',
+    hospitalNav: 'Health Facilities',
     hospitalEyebrow: 'HOSPITAL DIRECTORY',
     hospitalTitle: 'Hospitals & Healthcare',
     hospitalIntro: 'Browse hospital contact numbers by name or location.',
@@ -295,7 +295,7 @@
     hospitalReferences: 'Suggested sources for confirming details: Ministry of Health – Free Health Dashboard; Koshi Province – Official hospital directory; Bagmati Province – Hospitals and health offices; HEOC – Hub hospital contact directory; United Mission Nepal – Hospital contacts.'
   });
   Object.assign(strings.ne, {
-    hospitalNav: 'अस्पतालहरू',
+    hospitalNav: 'स्वास्थ्य संस्था',
     hospitalEyebrow: 'अस्पताल सम्पर्क सूची',
     hospitalTitle: 'अस्पताल तथा स्वास्थ्य सेवा',
     hospitalIntro: 'नाम वा स्थानअनुसार अस्पतालका सम्पर्क नम्बर हेर्नुहोस्।',
@@ -1555,6 +1555,11 @@
   $('#close-emergency-dialog').addEventListener('click', () => $('#emergency-dialog').close());
   $('#emergency-dialog').addEventListener('click', (event) => {
     if (event.target === $('#emergency-dialog')) $('#emergency-dialog').close();
+  });
+  $('#open-hospital-dialog').addEventListener('click', () => $('#hospital-dialog').showModal());
+  $('#close-hospital-dialog').addEventListener('click', () => $('#hospital-dialog').close());
+  $('#hospital-dialog').addEventListener('click', (event) => {
+    if (event.target === $('#hospital-dialog')) $('#hospital-dialog').close();
   });
   $('#refresh-button').addEventListener('click', checkMonitoring);
   $('#district').addEventListener('change', () => {
