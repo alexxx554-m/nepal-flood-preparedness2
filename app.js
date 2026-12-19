@@ -167,7 +167,7 @@
     bipadRainTitle: 'BIPAD rainfall readings',
     bipadAlertTitle: 'Recent verified flood-related alerts',
     bipadUnavailable: 'BIPAD data is unavailable or could not be verified.',
-    bipadRiverEmpty: 'No matching priority-area river readings were returned.',
+    bipadRiverEmpty: 'No fresh, timestamped priority-area river readings are available. Older readings are hidden.',
     bipadRainEmpty: 'No fresh, timestamped priority-area rainfall readings were returned.',
     bipadAlertsEmpty: 'No recent verified flood-related alerts matched the priority locations. This is not a safety report.',
     bipadAlertUnavailable: 'BIPAD alerts are unavailable. Check the official portal directly.',
@@ -191,7 +191,7 @@
     bipadRainTitle: 'BIPAD वर्षा मापन',
     bipadAlertTitle: 'हालसालैका पुष्टि भएका बाढीसम्बन्धी सूचना',
     bipadUnavailable: 'BIPAD तथ्याङ्क उपलब्ध छैन वा पुष्टि गर्न सकिएन।',
-    bipadRiverEmpty: 'प्राथमिकता क्षेत्रमा मिल्ने नदी मापन प्राप्त भएन।',
+    bipadRiverEmpty: 'प्राथमिकता क्षेत्रमा ताजा, समयसहितको नदी मापन छैन। पुराना मापन लुकाइएको छ।',
     bipadRainEmpty: 'समय पुष्टि भएको ताजा प्राथमिकता क्षेत्रको वर्षा मापन प्राप्त भएन।',
     bipadAlertsEmpty: 'प्राथमिकता स्थानसँग मिल्ने हालसालैको पुष्टि भएको बाढी सूचना छैन। यसले क्षेत्र सुरक्षित छ भन्ने जनाउँदैन।',
     bipadAlertUnavailable: 'BIPAD सूचना उपलब्ध छैन। आधिकारिक पोर्टलमा प्रत्यक्ष जाँच गर्नुहोस्।',
@@ -389,6 +389,12 @@
     return age >= 0 && age <= staleAfterMs ? station.status : 'unknown';
   }
 
+  function isFreshBipadRiverReading(station) {
+    if (station.level === null || !station.observedAt) return false;
+    const age = Date.now() - Date.parse(station.observedAt);
+    return age >= 0 && age <= staleAfterMs;
+  }
+
   function updateDistrictOptions(stations) {
     const select = $('#district');
     const previous = select.value;
@@ -472,6 +478,7 @@
       : [];
     const bipadStations = latestBipadRiverData
       ? selectedStations(latestBipadRiverData.stations).filter((station) =>
+        isFreshBipadRiverReading(station) &&
         Number.isFinite(station.lat) && Number.isFinite(station.lon)
       )
       : [];
@@ -629,7 +636,7 @@
     const riverList = $('#bipad-river-list');
     riverList.replaceChildren();
     const riverStations = latestBipadRiverData
-      ? selectedStations(latestBipadRiverData.stations)
+      ? selectedStations(latestBipadRiverData.stations).filter(isFreshBipadRiverReading)
       : [];
     if (!latestBipadRiverData) {
       $('#bipad-river-state').textContent = strings[language].bipadUnavailable;

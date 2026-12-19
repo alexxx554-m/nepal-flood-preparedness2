@@ -4,6 +4,7 @@ const {
   normalizeBipadAlerts,
   normalizeBipadRainfallStations,
   normalizeBipadRiverStations,
+  filterFreshBipadRiverStations,
   normalizeRainfallStations,
   normalizeRiverStations
 } = require('./server');
@@ -150,6 +151,27 @@ test('BIPAD river readings use their own timestamped levels and only match prior
   assert.equal(rows[0].lat, 27.9);
   assert.equal(rows[0].lon, 85.16);
   assert.equal(rows[1].status, 'unknown');
+});
+
+test('BIPAD live river feed excludes stale, untimed, and valueless readings', () => {
+  const priorityStation = (overrides = {}) => ({
+    id: 21,
+    title: 'Priority river gauge',
+    district: 'Nuwakot',
+    point: { type: 'Point', coordinates: [85.16, 27.9] },
+    river: 'Trishuli',
+    waterLevel: 3.2,
+    waterLevelOn: '2026-12-18T08:55:00+05:45',
+    ...overrides
+  });
+  const rows = normalizeBipadRiverStations([
+    priorityStation(),
+    priorityStation({ id: 22, waterLevelOn: '2026-12-18T08:00:00+05:45' }),
+    priorityStation({ id: 23, waterLevelOn: null }),
+    priorityStation({ id: 24, waterLevel: null })
+  ], now);
+
+  assert.deepEqual(filterFreshBipadRiverStations(rows, now).map((row) => row.id), ['21']);
 });
 
 test('BIPAD numeric district IDs are resolved from nearby priority-place coordinates', () => {

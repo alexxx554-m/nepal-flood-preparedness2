@@ -256,6 +256,13 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
   });
 }
 
+function filterFreshBipadRiverStations(stations, now = Date.now()) {
+  return stations.filter((station) =>
+    station.level !== null &&
+    isFreshObservation(station.observedAt, now)
+  );
+}
+
 function normalizeRainfallStations(payload, now = Date.now()) {
   const rows = rowsFrom(payload);
   if (!rows.length) throw new Error('DHM rainfall response contained no station list');
@@ -408,12 +415,13 @@ async function getRainfallStations() {
 async function getBipadRiverStations() {
   const url = `${BIPAD_API}/river-stations/?latest=true&limit=500&format=json`;
   const payload = await fetchOfficialJson(url);
+  const stations = normalizeBipadRiverStations(payload);
   return {
     source: 'BIPAD Portal river observations',
     sourceUrl: url,
     generatedAt: new Date().toISOString(),
     freshnessLimitMinutes: MAX_OBSERVATION_AGE_MS / 60000,
-    stations: normalizeBipadRiverStations(payload)
+    stations: filterFreshBipadRiverStations(stations)
   };
 }
 
@@ -542,6 +550,7 @@ module.exports = {
   normalizeRiverStations,
   normalizeRainfallStations,
   normalizeBipadRiverStations,
+  filterFreshBipadRiverStations,
   normalizeBipadRainfallStations,
   normalizeBipadAlerts,
   server
