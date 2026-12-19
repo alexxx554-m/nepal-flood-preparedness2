@@ -227,6 +227,80 @@ test('BIPAD-reported status fills missing thresholds only for fresh readings wit
   assert.equal(rows[2].status, 'unknown');
 });
 
+test('unknown BIPAD stations receive same-river relative comparisons without changing warning status', () => {
+  const rows = normalizeBipadRiverStations({
+    results: [
+      {
+        id: 601,
+        title: 'Lower gauge with missing thresholds',
+        district: 'Nuwakot',
+        river: 'Trishuli',
+        point: { type: 'Point', coordinates: [85.16, 27.90] },
+        waterLevel: 2,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 604,
+        title: 'Middle gauge with missing thresholds',
+        district: 'Nuwakot',
+        river: 'Trishuli',
+        point: { type: 'Point', coordinates: [85.15, 27.90] },
+        waterLevel: 3.5,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 605,
+        title: 'Higher gauge with missing thresholds',
+        district: 'Nuwakot',
+        river: 'Trishuli',
+        point: { type: 'Point', coordinates: [85.14, 27.90] },
+        waterLevel: 5,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 602,
+        title: 'Lower reference gauge',
+        district: 'Nuwakot',
+        river: 'Trishuli',
+        point: { type: 'Point', coordinates: [85.12, 27.88] },
+        waterLevel: 3,
+        warningLevel: 2.5,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 606,
+        title: 'Upper reference gauge',
+        district: 'Nuwakot',
+        river: 'Trishuli',
+        point: { type: 'Point', coordinates: [85.11, 27.88] },
+        waterLevel: 4.2,
+        warningLevel: 2.5,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      },
+      {
+        id: 603,
+        title: 'Other river gauge',
+        district: 'Nuwakot',
+        river: 'Seti',
+        point: { type: 'Point', coordinates: [85.14, 27.89] },
+        waterLevel: 3,
+        warningLevel: 2.5,
+        dangerLevel: 4,
+        waterLevelOn: '2026-12-18T08:55:00+05:45'
+      }
+    ]
+  }, now);
+
+  assert.equal(rows[0].status, 'unknown');
+  assert.deepEqual(rows[0].relativeComparison, { relation: 'lower', peerCount: 2 });
+  assert.equal(rows[1].status, 'unknown');
+  assert.deepEqual(rows[1].relativeComparison, { relation: 'within', peerCount: 2 });
+  assert.equal(rows[2].status, 'unknown');
+  assert.deepEqual(rows[2].relativeComparison, { relation: 'higher', peerCount: 2 });
+});
+
 test('BIPAD rainfall uses the hourly interval and observed time', () => {
   const rows = normalizeBipadRainfallStations({
     results: [{

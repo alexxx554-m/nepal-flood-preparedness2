@@ -204,6 +204,7 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
       isFreshObservation(observedAt, now) &&
       statusFromBipad !== 'unknown';
     const status = useBipadStatus ? statusFromBipad : calculatedStatus;
+    const comparisonRiver = textValue(reading.river ?? reading.riverName ?? reading.river_name);
     return [{
       id: String(reading.stationId ?? reading.station_id ?? reading.station?.id ?? reading.station ?? reading.id ?? `${district}:${reading.title}`),
       name: textValue(reading.title ?? reading.name ?? reading.station) || 'Unnamed BIPAD gauge',
@@ -216,11 +217,43 @@ function normalizeBipadRiverStations(payload, now = Date.now()) {
       dangerLevel,
       observedAt,
       status,
-      statusSource: useBipadStatus ? 'BIPAD-reported' : 'threshold-calculated'
+      statusSource: useBipadStatus ? 'BIPAD-reported' : 'threshold-calculated',
+      comparisonRiver
     }];
   });
   if (!stations.length) throw new Error('BIPAD river readings could not be matched to the priority districts');
-  return stations;
+  return stations.map(({ comparisonRiver, ...station }) => {
+    if (
+      station.status !== 'unknown' ||
+      station.level === null ||
+      !comparisonRiver ||
+      !isFreshObservation(station.observedAt, now)
+    ) return station;
+
+    const riverKey = comparisonRiver.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
+    const peerLevels = stations
+      .filter(({ comparisonRiver: peerRiver, ...peer }) =>
+        peer.id !== station.id &&
+        peer.status !== 'unknown' &&
+        peer.level !== null &&
+        peerRiver.toLocaleLowerCase().replace(/\s+/g, ' ').trim() === riverKey &&
+        isFreshObservation(peer.observedAt, now)
+      )
+      .map((peer) => peer.level);
+    if (!peerLevels.length) return station;
+
+    const lowestPeer = Math.min(...peerLevels);
+    const highestPeer = Math.max(...peerLevels);
+    const relation = station.level < lowestPeer
+      ? 'lower'
+      : station.level > highestPeer
+        ? 'higher'
+        : 'within';
+    return {
+      ...station,
+      relativeComparison: { relation, peerCount: peerLevels.length }
+    };
+  });
 }
 
 function normalizeRainfallStations(payload, now = Date.now()) {

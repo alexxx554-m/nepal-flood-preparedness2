@@ -173,6 +173,10 @@
     bipadAlertUnavailable: 'BIPAD alerts are unavailable. Check the official portal directly.',
     bipadNoThreshold: 'No threshold status can be calculated from this reading.',
     bipadFreshness: 'Only readings no older than 30 minutes are classified.',
+    bipadRelativeLower: 'Lower than {count} fresh, classified gauge(s) on the same river',
+    bipadRelativeHigher: 'Higher than {count} fresh, classified gauge(s) on the same river',
+    bipadRelativeWithin: 'Within the range of {count} fresh, classified gauge(s) on the same river',
+    bipadRelativeCaveat: 'Gauge baselines can differ; this comparison is not a flood warning or safety assessment.',
     bipadAlertSource: 'Verified BIPAD alert',
     bipadRiverSource: 'BIPAD River API',
     bipadRainSource: 'BIPAD Rain API',
@@ -193,6 +197,10 @@
     bipadAlertUnavailable: 'BIPAD सूचना उपलब्ध छैन। आधिकारिक पोर्टलमा प्रत्यक्ष जाँच गर्नुहोस्।',
     bipadNoThreshold: 'यो मापनबाट चेतावनी तह गणना गर्न सकिएन।',
     bipadFreshness: '३० मिनेटभन्दा पुरानो नभएका मापनलाई मात्र वर्गीकरण गरिन्छ।',
+    bipadRelativeLower: 'सोही नदीका {count} ताजा, वर्गीकृत मापनभन्दा कम',
+    bipadRelativeHigher: 'सोही नदीका {count} ताजा, वर्गीकृत मापनभन्दा बढी',
+    bipadRelativeWithin: 'सोही नदीका {count} ताजा, वर्गीकृत मापनको दायराभित्र',
+    bipadRelativeCaveat: 'मापन केन्द्रका आधार फरक हुन सक्छन्; यो बाढी चेतावनी वा सुरक्षा मूल्याङ्कन होइन।',
     bipadAlertSource: 'BIPAD बाट पुष्टि भएको सूचना',
     bipadRiverSource: 'BIPAD नदी API',
     bipadRainSource: 'BIPAD वर्षा API',
@@ -552,6 +560,22 @@
       : '';
     source.textContent = `${station.river ? `${station.river} · ` : ''}${station.district ? `${station.district} · ` : ''}${strings[language].source}: ${sourceLabel}${statusSource}`;
     copy.append(title, details, source);
+    const observationAge = station.observedAt ? Date.now() - Date.parse(station.observedAt) : Infinity;
+    if (
+      currentStatus === 'unknown' &&
+      station.relativeComparison &&
+      observationAge >= 0 &&
+      observationAge <= staleAfterMs
+    ) {
+      const { relation, peerCount } = station.relativeComparison;
+      const comparisonText = strings[language][`bipadRelative${relation[0].toUpperCase()}${relation.slice(1)}`];
+      if (comparisonText && Number.isInteger(peerCount) && peerCount > 0) {
+        const comparison = document.createElement('p');
+        comparison.className = 'alert-source';
+        comparison.textContent = `${comparisonText.replace('{count}', peerCount)}. ${strings[language].bipadRelativeCaveat}`;
+        copy.append(comparison);
+      }
+    }
     const time = document.createElement('time');
     time.className = 'alert-time';
     if (station.observedAt) {
@@ -776,7 +800,12 @@
         (station.lat === null || Number.isFinite(station.lat)) &&
         (station.lon === null || Number.isFinite(station.lon)) &&
         ['danger', 'warning', 'below-warning', 'unknown'].includes(station.status) &&
-        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))));
+        (station.observedAt === null || Number.isFinite(Date.parse(station.observedAt))) &&
+        (station.relativeComparison === undefined ||
+          (station.relativeComparison &&
+            ['lower', 'higher', 'within'].includes(station.relativeComparison.relation) &&
+            Number.isInteger(station.relativeComparison.peerCount) &&
+            station.relativeComparison.peerCount > 0)));
   }
 
   function validBipadRainfallResponse(data) {
